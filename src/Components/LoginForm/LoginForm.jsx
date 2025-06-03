@@ -6,7 +6,29 @@ const LoginForm = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    try {
+    const response = await fetch('http://127.0.0.1:8000/register/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: email,
+        password: password,
+      }),
+    });
 
+    const data = await response.json();
+
+    if (response.ok) {
+      alert('User registered successfully!');
+    } else {
+      alert(`Error: ${data.detail || 'Something went wrong'}`);
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    alert('Request failed.');
+  }
     // Optional: Add real login logic here
     // For now, just navigate after "successful" login
     navigate('/DropDown');
