@@ -1,49 +1,45 @@
-import React from 'react';
+import React, {useState } from 'react';
 import './LoginForm.css';
 import { Link , useNavigate} from 'react-router-dom';
 const LoginForm = () => {
-  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    username: '',
+    password: '',
+  });
+  const navigate=useNavigate();
+  const handleChange = (e) => {
+    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    try {
-    const response = await fetch('http://127.0.0.1:8000/register/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        email: email,
-        password: password,
-      }),
+
+    const response = await fetch("http://localhost:8000/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formData),
     });
 
-    const data = await response.json();
-
     if (response.ok) {
-      alert('User registered successfully!');
+      navigate("/DropDown");
     } else {
-      alert(`Error: ${data.detail || 'Something went wrong'}`);
+      const err = await response.json();
+      alert("Login failed: " + err.detail);
     }
-  } catch (error) {
-    console.error('Error:', error);
-    alert('Request failed.');
-  }
-    // Optional: Add real login logic here
-    // For now, just navigate after "successful" login
-    navigate('/DropDown');
   };
+
+
   return (
     <div className='wrapper'>
       <form onSubmit={handleSubmit}>
         <h1>Login</h1>
         <div className="input-box">
             <div className='text'>Email Address</div>
-            <input type="text" placeholder='username' required />
+            <input type="text" placeholder='username' required onChange={handleChange} />
         </div>
         <div className="input-box">
             <div className='text'>Password</div>
-            <input type="password" placeholder='password' required />
+            <input type="password" placeholder='password' required onChange={handleChange} />
         </div>
         <div className="remember-forgot">
             <label><input type='checkbox'/>Remember me</label>
