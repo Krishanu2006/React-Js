@@ -3,7 +3,7 @@ import './LoginForm.css';
 import { Link , useNavigate} from 'react-router-dom';
 const LoginForm = () => {
   const [formData, setFormData] = useState({
-    username: '',
+    username_or_email: '',
     password: '',
   });
   const navigate=useNavigate();
@@ -24,7 +24,8 @@ const LoginForm = () => {
       navigate("/DropDown");
     } else {
       const err = await response.json();
-      alert("Login failed: " + err.detail);
+      const message = typeof err.detail === 'string' ? err.detail : JSON.stringify(err.detail);
+      alert("Login failed: " + message);
     }
   };
 
@@ -35,11 +36,25 @@ const LoginForm = () => {
         <h1>Login</h1>
         <div className="input-box">
             <div className='text'>Email Address</div>
-            <input type="text" placeholder='username' required onChange={handleChange} />
+            <input
+              type="text"
+              name="username_or_email"
+              value={formData.username_or_email}
+              placeholder="username or email"
+              required
+              onChange={handleChange}
+            />
         </div>
         <div className="input-box">
             <div className='text'>Password</div>
-            <input type="password" placeholder='password' required onChange={handleChange} />
+            <input
+              type="password"
+              name="password"
+              value={formData.password}
+              placeholder="password"
+              required
+              onChange={handleChange}
+            />
         </div>
         <div className="remember-forgot">
             <label><input type='checkbox'/>Remember me</label>
