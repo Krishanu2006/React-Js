@@ -1,68 +1,95 @@
 import React, { useState } from "react";
-import axios from "axios";
-import {
-  LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer
-} from "recharts";
+import ReactApexChart from "react-apexcharts";
+import dayjs from "dayjs";
 
-const NiftyPlot = () => {
-  const [date, setDate] = useState("");
-  const [fromTime, setFromTime] = useState("");
-  const [interval, setInterval] = useState("1min");
-  const [data, setData] = useState([]);
+export default function MultiIntervalChart() {
+  const [date, setDate] = useState(null);
+  const [series, setSeries] = useState([]);
 
-  const fetchData = async () => {
-    try {
-      const res = await axios.get("http://localhost:8001/nifty-range", {
-        params: {
-          date: date,
-          from_time: fromTime + ":00", // convert "09:15" → "09:15:00"
-          interval: interval
-        },
-      });
-      console.log("API Data:", res.data);
-      setData(res.data);
-    } catch (err) {
-      console.error("Error fetching data:", err);
+  const fetchSeries = async (interval, label, stepSeconds) => {
+    const dateStr = dayjs(date).format("YYYY-MM-DD");
+
+    const start = dayjs(`${dateStr}T09:15:00`);
+    const end = dayjs(`${dateStr}T15:30:00`);
+
+    const points = [];
+
+    for (let t = start; t.isBefore(end); t = t.add(stepSeconds, "second")) {
+      const timeStr = t.format("HH:mm:ss");
+
+      const url = `http://localhost:8001/nifty-range?date=${dateStr}&from_time=${timeStr}&interval=${interval}`;
+
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+
+        if (json.length > 0) {
+          points.push({
+            x: `${dateStr}T${json[0].time}`,
+            y: json[0].NIFTY
+          });
+        }
+      } catch (err) {
+        console.error(`Failed for ${interval} at ${timeStr}`, err);
+      }
+    }
+
+    return {
+      name: label,
+      data: points
+    };
+  };
+
+  const loadChart = async () => {
+    if (!date) return;
+
+    setSeries([]); // Clear chart
+
+    const all = await Promise.all([
+      fetchSeries("1sec", "1 sec", 1),
+      fetchSeries("30sec", "30 sec", 30),
+      fetchSeries("1min", "1 min", 60),
+      fetchSeries("5min", "5 min", 300)
+    ]);
+
+    setSeries(all);
+  };
+
+  const options = {
+    chart: {
+      type: "line",
+      zoom: { enabled: true }
+    },
+    xaxis: {
+      type: "datetime",
+      labels: { datetimeUTC: false }
+    },
+    stroke: { width: 2 },
+    title: {
+      text: "NIFTY – Multiple Intervals",
+      align: "left"
     }
   };
 
   return (
-    <div style={{ padding: "2rem" }}>
-      <h2>NIFTY Interval Chart</h2>
-
-      <label>Date:</label>
-      <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-
-      <label>From Time:</label>
-      <input type="time" value={fromTime} onChange={(e) => setFromTime(e.target.value)} />
-
-      <label>Interval:</label>
-      <select value={interval} onChange={(e) => setInterval(e.target.value)}>
-        <option value="1sec">1 Second</option>
-        <option value="30sec">30 Seconds</option>
-        <option value="1min">1 Minute</option>
-      </select>
-
-      <button onClick={fetchData} style={{ marginTop: "1rem" }}>
-        Fetch & Plot
+    <div>
+      <h2>Select date to show 4 intervals</h2>
+      <input
+        type="date"
+        onChange={(e) => setDate(new Date(e.target.value))}
+      />
+      <button onClick={loadChart} disabled={!date}>
+        Plot Chart
       </button>
 
-      {Array.isArray(data) && data.length > 0 && (
-        <div style={{ width: "100%", height: 300, marginTop: "2rem" }}>
-          <ResponsiveContainer>
-            <LineChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="time" />
-              <YAxis domain={["auto", "auto"]} />
-              <Tooltip />
-              <Line type="monotone" dataKey="NIFTY" stroke="#8884d8" strokeWidth={2} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+      {series.length > 0 && (
+        <ReactApexChart
+          options={options}
+          series={series}
+          type="line"
+          height={500}
+        />
       )}
-
     </div>
   );
-};
-
-export default NiftyPlot;
+}
