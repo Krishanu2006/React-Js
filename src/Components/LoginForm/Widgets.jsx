@@ -3,83 +3,101 @@ import ReactApexChart from "react-apexcharts";
 import dayjs from "dayjs";
 
 export default function MultiIntervalChart() {
-  const [date, setDate] = useState(null);
-  const [series, setSeries] = useState([]);
+  const [date, setDate]         = useState(null);      // JS Date obj
+  const [fromTime, setFromTime] = useState("09:15");   // HH:MM
+  const [toTime,   setToTime]   = useState("15:30");   // HH:MM
+  const [series,   setSeries]   = useState([]);
 
-  const fetchSeries = async (interval, label, stepSeconds) => {
+  // ───────────────── fetch points for ONE interval ─────────────────── //
+  const fetchSeries = async (interval, label) => {
     const dateStr = dayjs(date).format("YYYY-MM-DD");
+    const url =
+      `http://localhost:8001/nifty-range` +
+      `?date=${dateStr}` +
+      `&from_time=${fromTime}:00` +
+      `&to_time=${toTime}` +
+      `&interval=${interval}`;
 
-    const start = dayjs(`${dateStr}T09:15:00`);
-    const end = dayjs(`${dateStr}T15:30:00`);
-
-    const points = [];
-
-    for (let t = start; t.isBefore(end); t = t.add(stepSeconds, "second")) {
-      const timeStr = t.format("HH:mm:ss");
-
-      const url = `http://localhost:8001/nifty-range?date=${dateStr}&from_time=${timeStr}&interval=${interval}`;
-
-      try {
-        const res = await fetch(url);
-        const json = await res.json();
-
-        if (json.length > 0) {
-          points.push({
-            x: `${dateStr}T${json[0].time}`,
-            y: json[0].NIFTY
-          });
-        }
-      } catch (err) {
-        console.error(`Failed for ${interval} at ${timeStr}`, err);
-      }
-    }
+    const res  = await fetch(url);
+    if (!res.ok)
+      throw new Error(await res.text());
+    const json = await res.json();          // [{time, NIFTY}, …]
 
     return {
       name: label,
-      data: points
+      data: json.map(p => ({
+        x: `${dateStr}T${p.time}`,
+        y: p.NIFTY
+      }))
     };
   };
 
+  // ───────────────────────── load four traces ──────────────────────── //
   const loadChart = async () => {
     if (!date) return;
+    if (toTime <= fromTime) {
+      alert("to-time must be after from-time");
+      return;
+    }
+    setSeries([]);
 
-    setSeries([]); // Clear chart
-
-    const all = await Promise.all([
-      fetchSeries("1sec", "1 sec", 1),
-      fetchSeries("30sec", "30 sec", 30),
-      fetchSeries("1min", "1 min", 60),
-      fetchSeries("5min", "5 min", 300)
-    ]);
-
-    setSeries(all);
-  };
-
-  const options = {
-    chart: {
-      type: "line",
-      zoom: { enabled: true }
-    },
-    xaxis: {
-      type: "datetime",
-      labels: { datetimeUTC: false }
-    },
-    stroke: { width: 2 },
-    title: {
-      text: "NIFTY – Multiple Intervals",
-      align: "left"
+    try {
+      const all = await Promise.all([
+        fetchSeries("1sec",  "1 sec"),
+        fetchSeries("30sec", "30 sec"),
+        fetchSeries("1min",  "1 min"),
+        fetchSeries("5min",  "5 min")
+      ]);
+      setSeries(all);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to load data – see console");
     }
   };
 
+  // ───────────────────────── Apex options ──────────────────────────── //
+  const options = {
+    chart: { type: "line", zoom: { enabled: true } },
+    xaxis: { type: "datetime", labels: { datetimeUTC: false } },
+    stroke: { width: 2 },
+    title: { text: "NIFTY – Multiple intervals", align: "left" }
+  };
+
+  // ──────────────────────────── UI ──────────────────────────────────── //
   return (
     <div>
-      <h2>Select date to show 4 intervals</h2>
-      <input
-        type="date"
-        onChange={(e) => setDate(new Date(e.target.value))}
-      />
+      <h2>Select date & time-range</h2>
+
+      <label>
+        Date&nbsp;
+        <input
+          type="date"
+          onChange={e => setDate(new Date(e.target.value))}
+        />
+      </label>
+      &nbsp;&nbsp;
+      <label>
+        From&nbsp;
+        <input
+          type="time"
+          step="1"
+          value={fromTime}
+          onChange={e => setFromTime(e.target.value)}
+        />
+      </label>
+      &nbsp;&nbsp;
+      <label>
+        To&nbsp;
+        <input
+          type="time"
+          step="1"
+          value={toTime}
+          onChange={e => setToTime(e.target.value)}
+        />
+      </label>
+      &nbsp;&nbsp;
       <button onClick={loadChart} disabled={!date}>
-        Plot Chart
+        Plot chart
       </button>
 
       {series.length > 0 && (
