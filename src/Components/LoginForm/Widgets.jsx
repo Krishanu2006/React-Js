@@ -1,12 +1,13 @@
+
 import React, { useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import dayjs from "dayjs";
 
 export default function MultiIntervalChart() {
-  const [date, setDate]         = useState(null);      // JS Date obj
+  const [date, setDate] = useState(null);      // JS Date obj
   const [fromTime, setFromTime] = useState("09:15");   // HH:MM
-  const [toTime,   setToTime]   = useState("15:30");   // HH:MM
-  const [series,   setSeries]   = useState([]);
+  const [toTime, setToTime] = useState("15:30");   // HH:MM
+  const [series, setSeries] = useState([]);
 
   // ───────────────── fetch points for ONE interval ─────────────────── //
   const fetchSeries = async (interval, label) => {
@@ -14,11 +15,11 @@ export default function MultiIntervalChart() {
     const url =
       `http://localhost:8001/nifty-range` +
       `?date=${dateStr}` +
-      `&from_time=${fromTime}:00` +
-      `&to_time=${toTime}` +
+      `&from_time=${fromTime.length === 5 ? fromTime + ':00' : fromTime}` +
+      `&to_time=${toTime.length === 5 ? toTime + ':00' : toTime}` +
       `&interval=${interval}`;
 
-    const res  = await fetch(url);
+    const res = await fetch(url);
     if (!res.ok)
       throw new Error(await res.text());
     const json = await res.json();          // [{time, NIFTY}, …]
@@ -43,10 +44,10 @@ export default function MultiIntervalChart() {
 
     try {
       const all = await Promise.all([
-        fetchSeries("1sec",  "1 sec"),
+        fetchSeries("1sec", "1 sec"),
         fetchSeries("30sec", "30 sec"),
-        fetchSeries("1min",  "1 min"),
-        fetchSeries("5min",  "5 min")
+        fetchSeries("1min", "1 min"),
+        fetchSeries("5min", "5 min")
       ]);
       setSeries(all);
     } catch (err) {
