@@ -1,28 +1,28 @@
-
+// MultiIntervalChart.js
 import React, { useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import dayjs from "dayjs";
 
 export default function MultiIntervalChart() {
-  const [date, setDate] = useState(null);      // JS Date obj
-  const [fromTime, setFromTime] = useState("09:15");   // HH:MM
-  const [toTime, setToTime] = useState("15:30");   // HH:MM
+  const [date, setDate] = useState(null); // JS Date object
+  const [fromTime, setFromTime] = useState("09:15:00");
+  const [toTime, setToTime] = useState("15:30:00");
+  const [interval, setInterval] = useState("1sec");
   const [series, setSeries] = useState([]);
 
-  // ───────────────── fetch points for ONE interval ─────────────────── //
   const fetchSeries = async (interval, label) => {
     const dateStr = dayjs(date).format("YYYY-MM-DD");
     const url =
       `http://localhost:8001/nifty-range` +
       `?date=${dateStr}` +
-      `&from_time=${fromTime.length === 5 ? fromTime + ':00' : fromTime}` +
-      `&to_time=${toTime.length === 5 ? toTime + ':00' : toTime}` +
+      `&from_time=${fromTime}` +
+      `&to_time=${toTime}` +
       `&interval=${interval}`;
 
     const res = await fetch(url);
-    if (!res.ok)
-      throw new Error(await res.text());
-    const json = await res.json();          // [{time, NIFTY}, …]
+    if (!res.ok) throw new Error(await res.text());
+
+    const json = await res.json(); // [{time, NIFTY}, …]
 
     return {
       name: label,
@@ -33,41 +33,34 @@ export default function MultiIntervalChart() {
     };
   };
 
-  // ───────────────────────── load four traces ──────────────────────── //
   const loadChart = async () => {
     if (!date) return;
     if (toTime <= fromTime) {
-      alert("to-time must be after from-time");
+      alert("To-time must be after From-time");
       return;
     }
+
     setSeries([]);
 
     try {
-      const all = await Promise.all([
-        fetchSeries("1sec", "1 sec"),
-        fetchSeries("30sec", "30 sec"),
-        fetchSeries("1min", "1 min"),
-        fetchSeries("5min", "5 min")
-      ]);
-      setSeries(all);
+      const data = await fetchSeries(interval, interval);
+      setSeries([data]);
     } catch (err) {
       console.error(err);
       alert("Failed to load data – see console");
     }
   };
 
-  // ───────────────────────── Apex options ──────────────────────────── //
   const options = {
     chart: { type: "line", zoom: { enabled: true } },
     xaxis: { type: "datetime", labels: { datetimeUTC: false } },
     stroke: { width: 2 },
-    title: { text: "NIFTY – Multiple intervals", align: "left" }
+    title: { text: "NIFTY – Selected Interval", align: "left" }
   };
 
-  // ──────────────────────────── UI ──────────────────────────────────── //
   return (
     <div>
-      <h2>Select date & time-range</h2>
+      <h2>Select Date & Time Range</h2>
 
       <label>
         Date&nbsp;
@@ -83,7 +76,7 @@ export default function MultiIntervalChart() {
           type="time"
           step="1"
           value={fromTime}
-          onChange={e => setFromTime(e.target.value)}
+          onChange={e => setFromTime(e.target.value.length === 5 ? e.target.value + ":00" : e.target.value)}
         />
       </label>
       &nbsp;&nbsp;
@@ -93,12 +86,22 @@ export default function MultiIntervalChart() {
           type="time"
           step="1"
           value={toTime}
-          onChange={e => setToTime(e.target.value)}
+          onChange={e => setToTime(e.target.value.length === 5 ? e.target.value + ":00" : e.target.value)}
         />
       </label>
       &nbsp;&nbsp;
+      <label>
+        Interval&nbsp;
+        <select value={interval} onChange={e => setInterval(e.target.value)}>
+          <option value="1sec">1 sec</option>
+          <option value="30sec">30 sec</option>
+          <option value="1min">1 min</option>
+          <option value="5min">5 min</option>
+        </select>
+      </label>
+      &nbsp;&nbsp;
       <button onClick={loadChart} disabled={!date}>
-        Plot chart
+        Plot Chart
       </button>
 
       {series.length > 0 && (
