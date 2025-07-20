@@ -1,11 +1,10 @@
-
+// src/App.js
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import LoginForm from './Components/LoginForm/LoginForm';
 import SignUp from './Components/LoginForm/SignUp';
-import DropDown from './Components/LoginForm/DropDown';
+import Layout from './Components/LoginForm/Common';
 import Widgets from './Components/LoginForm/Widgets';
-import "react-datepicker/dist/react-datepicker.css";
 
 function App() {
   return (
@@ -13,8 +12,13 @@ function App() {
       <Routes>
         <Route path="/" element={<LoginForm />} />
         <Route path="/signup" element={<SignUp />} />
-        <Route path="/dropdown" element={<DropDown/>}/>
-        <Route path="/widgets" element={<Widgets/>}/>
+
+        {/* Authenticated routes */}
+        <Route path="/" element={<Layout />}>
+          <Route path="/dropdown" element={<div>Welcome to Dashboard</div>} />
+          <Route path="/widgets" element={<Widgets />} />
+          {/* Add more nested routes here */}
+        </Route>
       </Routes>
     </Router>
   );
