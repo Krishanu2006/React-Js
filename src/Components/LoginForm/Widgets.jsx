@@ -58,6 +58,66 @@ export default function MultiIntervalChart() {
       return null;
     }
   };
+  const loadRSI = async () => {
+    const formattedDate = date.toISOString().split("T")[0];
+
+    try {
+      const res = await fetch(`http://localhost:8001/nifty-rsi?date=${formattedDate}&interval=${interval}&span=14`);
+      const data = await res.json();
+
+      console.log("Fetched RSI data:", data);
+
+      return {
+        name: "RSI",
+        type: "line",
+        color: "#e91e63",
+        data: data
+          .filter(d => d.RSI != null && !isNaN(d.RSI))
+          .map(d => ({
+            x: `${formattedDate}T${d.time}`,
+            y: d.RSI
+          }))
+      };
+    } catch (err) {
+      console.error("Error fetching RSI:", err);
+      return null;
+    }
+  };
+  const loadBB = async () => {
+    const formattedDate = date.toISOString().split("T")[0];
+
+    try {
+      const res = await fetch(`http://localhost:8001/nifty-bb?date=${formattedDate}&interval=${interval}`);
+      const data = await res.json();
+
+      console.log("Fetched BB data:", data);
+
+      return [
+        {
+          name: "SMA",
+          type: "line",
+          color: "#FFA500",
+          data: data.map(d => ({ x: `${formattedDate}T${d.time}`, y: d.sma }))
+        },
+        {
+          name: "Upper Band",
+          type: "line",
+          color: "#00FF00",
+          data: data.map(d => ({ x: `${formattedDate}T${d.time}`, y: d.upper }))
+        },
+        {
+          name: "Lower Band",
+          type: "line",
+          color: "#FF0000",
+          data: data.map(d => ({ x: `${formattedDate}T${d.time}`, y: d.lower }))
+        }
+      ];
+    } catch (err) {
+      console.error("Error fetching BB:", err);
+      return [];
+    }
+  };
+
 
 
 
@@ -136,49 +196,32 @@ export default function MultiIntervalChart() {
   // ✅ EFFECT: Apply Indicator when selected
   useEffect(() => {
     const applyIndicator = async () => {
-      if (indicator !== "sma" && indicator !== "ema") return;
+      if (!indicator) return;
 
-      try {
-        const data =
-          indicator === "sma" ? await loadSMA() :
-            indicator === "ema" ? await loadEMA() :
-              null;
+      let data = [];
 
-        if (!data) return;
+      if (indicator === "sma") data = [await loadSMA()];
+      else if (indicator === "ema") data = [await loadEMA()];
+      else if (indicator === "rsi") data = [await loadRSI()];
+      else if (indicator === "bb") data = await loadBB();
 
-        const lineName = indicator.toUpperCase();
-        if (candleSeries.length > 0) {
-          setCandleSeries(prev => {
-            const alreadyPresent = prev.some(s => s.name === lineName);
-            if (alreadyPresent) return prev;
+      if (!data || data.length === 0) return;
 
-            return [
-              ...prev,
-              {
-                type: "line",
-                name: lineName,
-                data: data.data,
-                color: data.color
-              }
-            ];
-          });
-        }
+      if (candleSeries.length > 0) {
+        const base = candleSeries.find(s => s.type === "candlestick");
+        setCandleSeries([base, ...data]);
+      }
 
-        if (lineSeries.length > 0) {
-          setLineSeries(prev => {
-            const alreadyPresent = prev.some(s => s.name === lineName);
-            if (alreadyPresent) return prev;
-
-            return [...prev, { ...data, name: lineName }];
-          });
-        }
-      } catch (err) {
-        console.error(`Failed to load ${indicator.toUpperCase()}:`, err);
+      if (lineSeries.length > 0) {
+        const base = lineSeries.find(s => s.name === "NIFTY");
+        setLineSeries([base, ...data]);
       }
     };
 
     applyIndicator();
-  }, [indicator, candleSeries, lineSeries]);
+  }, [indicator]);
+
+
 
   return (
     <div>
