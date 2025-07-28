@@ -1,35 +1,43 @@
-name: Deploy to EC2
+name: Auto Deploy React SRC to EC2
 
 on:
   push:
     branches:
-      - main
+      - main  # or master, whichever you're using
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout repo
-      uses: actions/checkout@v3
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H ec2-3-107-198-42.ap-southeast-2.compute.amazonaws.com >> ~/.ssh/known_hosts
 
-    - name: Copy files to EC2
-      uses: appleboy/scp-action@v0.1.6
-      with:
-        host: ${{ secrets.EC2_HOST }}
-        username: ec2-user
-        key: ${{ secrets.EC2_KEY }}
-        source: "."
-        target: "/home/ec2-user/React-Js"
+      - name: Deploy to EC2
+        run: |
+          ssh ec2-user@ec2-3-107-198-42.ap-southeast-2.compute.amazonaws.com << 'EOF'
+            cd /var/www/html/nifty
 
-    - name: SSH and build on EC2
-      uses: appleboy/ssh-action@v1.0.0
-      with:
-        host: ${{ secrets.EC2_HOST }}
-        username: ec2-user
-        key: ${{ secrets.EC2_KEY }}
-        script: |
-          cd React-Js
-          npm install
-          npm run build
-          sudo cp -r build/* /usr/share/nginx/html/
+            # Backup old src (optional)
+            rm -rf src
+            mkdir -p ~/temp-clone
+            cd ~/temp-clone
+
+            # Clone only latest commit of src
+            git clone --depth 1 https://github.com/Krishanu2006/React-Js.git .
+            cp -r src ../node-app/
+            cd ..
+            rm -rf ~/temp-clone
+
+            # Build app
+            cd /var/www/html/nifty
+            npm install
+            npm run build
+
+            # Restart app (use pm2 or node)
+            pm2 restart app || node server.js &
+          EOF
