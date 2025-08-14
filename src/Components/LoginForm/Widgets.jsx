@@ -1,3 +1,4 @@
+// ✅ Updated React Component: MultiIntervalChart.jsx
 import React, { useState, useEffect } from "react";
 import ReactApexChart from "react-apexcharts";
 import dayjs from "dayjs";
@@ -11,78 +12,57 @@ export default function MultiIntervalChart() {
 
   const getDateStr = () => dayjs(date).format("YYYY-MM-DD");
 
-  const loadSMA = async () => {
-    const url = `http://localhost:8001/nifty-sma?date=${getDateStr()}&interval=${interval}`;
+  const fetchData = async (url, mapFunc, fallback = null) => {
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error(await res.text());
-      const json = await res.json(); // [{ time, value }]
-
-      const data = json.map(p => ({
-        x: `${getDateStr()}T${p.time}`,
-        y: p.value
-      }));
-
-      return {
-        name: "SMA",
-        data,
-        color: "#0a0a0aff"
-      };
+      const json = await res.json();
+      return mapFunc(json);
     } catch (err) {
       console.error(err);
-      alert("Failed to fetch SMA");
-      return null;
+      alert(`Failed to fetch data from ${url}`);
+      return fallback;
     }
   };
 
-  const loadEMA = async () => {
-    const formattedDate = date.toISOString().split("T")[0];  // "2024-05-13"
+  const loadSMA = () => {
+    return fetchData(
+      `http://localhost:8001/nifty-sma?date=${getDateStr()}&interval=${interval}`,
+      json => ({
+        name: "SMA",
+        data: json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: p.value })),
+        color: "#0a0a0aff",
+        type: "line"
+      })
+    );
+  };
 
-    try {
-      const res = await fetch(`http://localhost:8001/nifty-ema?date=${formattedDate}&interval=${interval}&span=14`);
-      const data = await res.json();
-
-      console.log("Fetched EMA data:", data);  // ✅ Check output
-
-      return {
+  const loadEMA = () => {
+    return fetchData(
+      `http://localhost:8001/nifty-ema?date=${getDateStr()}&interval=${interval}&span=14`,
+      data => ({
         name: "EMA",
         type: "line",
         color: "#100f0fff",
-        data: data.map(d => ({
-          x: `${formattedDate}T${d.time}`,  // ✅ Fix here
-          y: d.EMA
-        }))
-      };
-    } catch (err) {
-      console.error("Error fetching EMA:", err);
-      return null;
-    }
+        data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.EMA }))
+      })
+    );
   };
-  const loadRSI = async () => {
-    const formattedDate = date.toISOString().split("T")[0];
 
-    try {
-      const res = await fetch(`http://localhost:8001/nifty-rsi?date=${formattedDate}&interval=${interval}&span=14`);
-      const data = await res.json();
-
-      console.log("Fetched RSI data:", data);
-
-      return {
+  const loadRSI = () => {
+    return fetchData(
+      `http://localhost:8001/nifty-rsi?date=${getDateStr()}&interval=${interval}&span=14`,
+      data => ({
         name: "RSI",
         type: "line",
         color: "#e91e63",
         data: data
           .filter(d => d.RSI != null && !isNaN(d.RSI))
-          .map(d => ({
-            x: `${formattedDate}T${d.time}`,
-            y: d.RSI
-          }))
-      };
-    } catch (err) {
-      console.error("Error fetching RSI:", err);
-      return null;
-    }
+          .map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.RSI }))
+      })
+    );
   };
+
   const loadBB = async () => {
     const formattedDate = date.toISOString().split("T")[0];
 
@@ -90,7 +70,7 @@ export default function MultiIntervalChart() {
       const res = await fetch(`http://localhost:8001/nifty-bb?date=${formattedDate}&interval=${interval}`);
       const data = await res.json();
 
-      console.log("Fetched BB data:", data);
+      if (!data || data.length === 0) return [];
 
       return [
         {
@@ -102,13 +82,13 @@ export default function MultiIntervalChart() {
         {
           name: "Upper Band",
           type: "line",
-          color: "#00FF00",
+          color: "#f006e4ff",
           data: data.map(d => ({ x: `${formattedDate}T${d.time}`, y: d.upper }))
         },
         {
           name: "Lower Band",
           type: "line",
-          color: "#FF0000",
+          color: "#3315b9ff",
           data: data.map(d => ({ x: `${formattedDate}T${d.time}`, y: d.lower }))
         }
       ];
@@ -119,65 +99,51 @@ export default function MultiIntervalChart() {
   };
 
 
-
+  const loadMACD = () => {
+    return fetchData(
+      `http://localhost:8001/nifty-macd?date=${getDateStr()}&interval=${interval}`,
+      data => [
+        {
+          name: "MACD",
+          type: "line",
+          color: "#008FFB",
+          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.macd }))
+        },
+        {
+          name: "Signal",
+          type: "line",
+          color: "#FF4560",
+          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.signal }))
+        },
+        {
+          name: "Histogram",
+          type: "area",
+          color: "#00E396",
+          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.histogram }))
+        }
+      ],
+      []
+    );
+  };
 
   const loadLineChart = async () => {
-    if (!date) {
-      alert("Select a date");
-      return;
-    }
-
+    if (!date) return alert("Select a date");
     const url = `http://localhost:8001/nifty-range?date=${getDateStr()}&interval=${interval}`;
-    try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(await res.text());
-      const json = await res.json(); // [{time, NIFTY}]
-
-      const priceData = json.map(p => ({
-        x: `${getDateStr()}T${p.time}`,
-        y: p.NIFTY
-      }));
-
-      const series = [{ name: "NIFTY", data: priceData }];
-      setLineSeries(series);
-      setCandleSeries([]);
-    } catch (err) {
-      console.error(err);
-      alert("Failed to fetch line chart data");
-    }
+    const res = await fetch(url);
+    const json = await res.json();
+    const priceData = json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: p.NIFTY }));
+    setLineSeries([{ name: "NIFTY", data: priceData }]);
+    setCandleSeries([]);
   };
 
   const loadCandlestickChart = async () => {
-    if (!date) {
-      alert("Select a date");
-      return;
-    }
-
+    if (!date) return alert("Select a date");
     const url = `http://localhost:8001/nifty-candles?date=${getDateStr()}&interval=${interval}`;
-    try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(await res.text());
-      const json = await res.json(); // [{ time, open, high, low, close }]
-
-      const candleData = json.map(p => ({
-        x: `${getDateStr()}T${p.time}`,
-        y: [p.open, p.high, p.low, p.close]
-      }));
-
-      const combinedSeries = [
-        {
-          type: "candlestick",
-          name: "Candlestick",
-          data: candleData
-        }
-      ];
-
-      setCandleSeries(combinedSeries);
-      setLineSeries([]);
-    } catch (err) {
-      console.error(err);
-      alert("Failed to fetch candlestick data");
-    }
+    const res = await fetch(url);
+    const json = await res.json();
+    const candleData = json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: [p.open, p.high, p.low, p.close] }));
+    setCandleSeries([{ type: "candlestick", name: "Candlestick", data: candleData }]);
+    setLineSeries([]);
   };
 
   const lineOptions = {
@@ -193,26 +159,23 @@ export default function MultiIntervalChart() {
     title: { text: "NIFTY Candlestick Chart", align: "left" }
   };
 
-  // ✅ EFFECT: Apply Indicator when selected
   useEffect(() => {
     const applyIndicator = async () => {
       if (!indicator) return;
 
       let data = [];
-
       if (indicator === "sma") data = [await loadSMA()];
       else if (indicator === "ema") data = [await loadEMA()];
       else if (indicator === "rsi") data = [await loadRSI()];
       else if (indicator === "bb") data = await loadBB();
+      else if (indicator === "macd") data = await loadMACD();
 
       if (!data || data.length === 0) return;
 
       if (candleSeries.length > 0) {
         const base = candleSeries.find(s => s.type === "candlestick");
         setCandleSeries([base, ...data]);
-      }
-
-      if (lineSeries.length > 0) {
+      } else if (lineSeries.length > 0) {
         const base = lineSeries.find(s => s.name === "NIFTY");
         setLineSeries([base, ...data]);
       }
@@ -221,17 +184,12 @@ export default function MultiIntervalChart() {
     applyIndicator();
   }, [indicator]);
 
-
-
   return (
     <div>
       <h2>Select Date & Interval</h2>
       <label>
         Date&nbsp;
-        <input
-          type="date"
-          onChange={e => setDate(new Date(e.target.value))}
-        />
+        <input type="date" onChange={e => setDate(new Date(e.target.value))} />
       </label>
       &nbsp;&nbsp;
       <label>
@@ -248,7 +206,7 @@ export default function MultiIntervalChart() {
       &nbsp;
       <button onClick={loadCandlestickChart} disabled={!date}>Candlestick</button>
       &nbsp;
-      <select onChange={(e) => setIndicator(e.target.value)} value={indicator}>
+      <select onChange={e => setIndicator(e.target.value)} value={indicator}>
         <option value="">-- Indicator --</option>
         <option value="macd">MACD</option>
         <option value="rsi">RSI</option>
@@ -259,20 +217,10 @@ export default function MultiIntervalChart() {
 
       <div style={{ marginTop: "20px" }}>
         {candleSeries.length > 0 && (
-          <ReactApexChart
-            options={candleOptions}
-            series={candleSeries}
-            type="candlestick"
-            height={500}
-          />
+          <ReactApexChart options={candleOptions} series={candleSeries} type="candlestick" height={500} />
         )}
         {lineSeries.length > 0 && (
-          <ReactApexChart
-            options={lineOptions}
-            series={lineSeries}
-            type="line"
-            height={500}
-          />
+          <ReactApexChart options={lineOptions} series={lineSeries} type="line" height={500} />
         )}
       </div>
     </div>

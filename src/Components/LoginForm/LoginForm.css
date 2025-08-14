@@ -1,73 +1,134 @@
+.login-wrapper {
+  max-width: 1500px;
+  margin: auto;
+}
 
-.wrapper{
-    width: 400px;
-    height: 370px;
-    border: solid black;
-    border-radius: 12px;
+.login-container {
+  margin-top: 50px;
+  display: flex;
+  background: white;
+  padding: 10px 50px;
+  border: solid 1px #fff;
+  border-radius: 10px;
 }
-.wrapper h1{
-    font-size: 36px;
-    text-align: center;
+
+/* Left section */
+.login-left {
+  flex: 0 0 60%;
 }
-.wrapper .input-box{
-    position: relative;
-    width: 100%;
-    margin: 22px;
-    border-radius: 8px;
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 3px;
+
+.left-content {
+  padding: 30px 60px 30px 0px;
 }
-.input-box input{
-    width: 90%;
-    height: 40px;
-    background: transparent;
-    font-size: 16px;
-    margin-top: 5px;
-    padding:0 12px;
-    border-radius: 8px;
+
+.login-title {
+  font-size: 32px;
+  font-weight: 500;
+  text-align: center;
+  background: linear-gradient(90deg, #0e7ab7, #e6027f);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
 }
-.wrapper .remember-forgot{
-    display: flex;
-    justify-content: space-between;
-    font-size: 14.5px;
-    margin: -15px 0 15px;
-    margin-top: 10px;
-    margin-left: 22px;
-    margin-right: 22px;
+
+.login-subtitle {
+  font-size: 22px;
+  display: block;
+  text-align: left;
+  color: #616161;
+  padding-bottom: 30px;
 }
-.remember-forgot label input{
-    margin-right: 4px;
+
+.image-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
-.remember-forgot a{
-    text-decoration: none;
-    color: black;
+
+.image-container img {
+  max-width: 100%;
+  height: auto;
 }
-.remember-forgot a:hover{
-    text-decoration: underline;
+
+/* Right section */
+.login-right {
+  flex: 0 0 40%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
-.wrapper button{
-    width: 90%;
-    height: 45px;
-    background: rgb(100, 100, 249);
-    outline: none;
-    cursor: pointer;
-    font-size: 16px;
-    margin-left: 22px;
+
+.login-box {
+  background: #ffffff;
+  border: 1px solid #ddd;
+  padding: 30px 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  max-width: 380px;
 }
-.wrapper .register-link{
-    display: flex;
-    justify-content: space-between;
-    font-size: 14.5px ;
-    margin-top: 20px;
-    margin-left: 22px;
-    margin-right: 22px;
+
+.login-box h1 {
+  text-align: center;
+  margin-bottom: 25px;
+  font-weight: 600;
+  background: linear-gradient(90deg, #0e7ab7, #e6027f);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text; /* for Firefox */
 }
-.register-link a{
-    text-decoration: none;
-    font-weight: 600;
-    color: black;
+
+
+.input-box {
+  margin-bottom: 18px;
 }
-.register-link a:hover{
-    text-decoration: underline;
+
+.input-box .text {
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.input-box input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 15px;
+}
+
+/* Remember me & forgot password in one line */
+.remember-forgot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+/* Align checkbox and label text */
+.remember-forgot label {
+  display: flex;
+  align-items: center;
+  gap: 6px; /* space between checkbox and text */
+  cursor: pointer;
+}
+
+.remember-forgot input[type="checkbox"] {
+  margin: 0; /* remove default extra spacing */
+}
+
+button {
+  width: 100%;
+  background:linear-gradient(90deg, #0e7ab7, #e6027f);;
+  color: white;
+  padding: 10px;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+.register-link {
+  text-align: center;
+  margin-top: 12px;
 }

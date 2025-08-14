@@ -5,14 +5,15 @@ import LoginForm from './Components/LoginForm/LoginForm';
 import SignUp from './Components/LoginForm/SignUp';
 import Layout from './Components/LoginForm/Common';
 import Widgets from './Components/LoginForm/Widgets';
+import Header from './Components/LoginForm/Header';
 
 function App() {
   return (
     <Router>
+      <Header/>
       <Routes>
         <Route path="/" element={<LoginForm />} />
         <Route path="/signup" element={<SignUp />} />
-
         {/* Authenticated routes */}
         <Route path="/" element={<Layout />}>
           <Route path="/dropdown" element={<div>Welcome to Dashboard</div>} />
