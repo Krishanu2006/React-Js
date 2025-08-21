@@ -7,11 +7,25 @@ jobs:
   ssh-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Test SSH Connection
+      - name: Check SSH key format
+        run: |
+          echo "Checking key format..."
+          echo "${{ secrets.EC2_KEY }}" | head -2
+          
+      - name: Test basic connectivity
+        run: |
+          echo "Testing connectivity to ${{ secrets.EC2_HOST }}"
+          nc -zv -w 5 ${{ secrets.EC2_HOST }} 22 || echo "Port 22 not reachable"
+          
+      - name: Test SSH Connection with verbose output
         uses: appleboy/ssh-action@v0.1.7
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_KEY }}
-          script: echo "✅ Connected to EC2 successfully"
-
+          script: |
+            echo "✅ Connected to EC2 successfully"
+            echo "Hostname: $(hostname)"
+            echo "User: $(whoami)"
+          debug: true
+          timeout: 30s
