@@ -1,15 +1,15 @@
-name: Deploy to EC2
+name: Deploy React App to EC2
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main"]   # change if your branch is different
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout Code
         uses: actions/checkout@v3
 
       - name: Copy files to EC2
@@ -17,18 +17,25 @@ jobs:
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
+          key: ${{ secrets.EC2_KEY }}
           source: "."
-          target: "~/my-app"
+          target: "~/react-app"
 
-      - name: SSH into EC2 and restart app
+      - name: SSH into EC2 and Deploy
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
+          key: ${{ secrets.EC2_KEY }}
           script: |
-            cd ~/my-app
+            cd ~/react-app
             npm install
-            pm2 restart my-app || pm2 start npm --name "my-app" -- start
+            npm run build
+            # install serve if not installed
+            npm install -g serve || true
+            # stop old app
+            pm2 stop react-app || true
+            pm2 delete react-app || true
+            # start new app serving build folder
+            pm2 start "serve -s build -l 3000" --name react-app
             pm2 save
