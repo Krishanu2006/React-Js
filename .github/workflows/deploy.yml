@@ -1,38 +1,16 @@
-name: Deploy React to EC2
+name: Test SSH to EC2
 
 on:
-  push:
-    branches: ["main"]
+  workflow_dispatch:
 
 jobs:
-  deploy:
+  ssh-test:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v3
-
-      - name: Copy project to EC2
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_KEY }}
-          source: "."
-          target: "~/react-app"
-
-      - name: Deploy on EC2
+      - name: Test SSH Connection
         uses: appleboy/ssh-action@v0.1.7
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_KEY }}
-          script: |
-            cd ~/react-app
-            npm install
-            npm run build
-            npm install -g serve || true
-            pm2 stop react-app || true
-            pm2 delete react-app || true
-            pm2 start "serve -s build -l 3000" --name react-app
-            pm2 save
+          script: echo "✅ Connected to EC2 successfully"
