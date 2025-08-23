@@ -15,3 +15,8 @@ jobs:
           key: ${{ secrets.EC2_KEY }}
           passphrase: ${{ secrets.EC2_SSH_PASSPHRASE }}
           script: echo "✅ Connected to EC2 successfully"
+            cd /var/www/html/my-app || exit 1
+
+            # Clone/pull repo into temp folder
+            rm -rf temp-src
+            git clone https://github.com/${GITHUB_REPOSITORY}.git temp-src
