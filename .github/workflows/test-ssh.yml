@@ -22,3 +22,6 @@ jobs:
             # Clone/pull repo into temp folder
             rm -rf temp-src
             git clone https://$GIT_TOKEN@github.com/Krishanu2006/React-Js.git temp-src
+
+            cp -r ./temp-src/src/ .
+            pm2 restart all || pm2 start npm --name "my-app" -- run start
