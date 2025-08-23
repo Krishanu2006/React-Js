@@ -20,4 +20,4 @@ jobs:
   
             # Clone/pull repo into temp folder
             rm -rf temp-src
-            git clone https://github.com/${GITHUB_REPOSITORY}.git temp-src
+            git clone https://github.com/React-Js.git temp-src
