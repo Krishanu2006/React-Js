@@ -6,6 +6,7 @@ import SignUp from './Components/LoginForm/SignUp';
 import Layout from './Components/LoginForm/Common';
 import Widgets from './Components/LoginForm/Widgets';
 import Header from './Components/LoginForm/Header';
+import Footer from './Components/LoginForm/Footer'
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
           {/* Add more nested routes here */}
         </Route>
       </Routes>
+      <Footer/>
     </Router>
   );
 }
