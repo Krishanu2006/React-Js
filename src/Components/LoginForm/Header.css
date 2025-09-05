@@ -1,4 +1,3 @@
-/* src/components/Header.css */
 .header {
   height: 60px;
   width: 100%;
@@ -40,4 +39,25 @@
 
 .header-right {
   flex: 0 0 40%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.header-menu {
+  display: flex;
+  gap: 20px; /* spacing between menu items */
+  margin: 0 15px;
+}
+
+a.nav-main-link {
+  text-decoration: none;
+  padding: 19px 10px;
+  text-align: center;
+  color: inherit;
+  font-weight: 500;
+}
+
+a.nav-main-link:hover {
+  text-decoration: underline;
 }

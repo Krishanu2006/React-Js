@@ -16,7 +16,25 @@ const Header = () => {
         </div>
       </div>
       <div className="header-center"></div>
-      <div className="header-right"></div>
+      <div className="header-right">
+        <div className="header-menu">
+          <a class= "nav-main-link" href="/stocks-watchlist">
+            <div class="sc-bZSQDF cumYul">Watchlist</div>
+          </a>
+          <a class= "nav-main-link" href="/stocks-watchlist">
+            <div class="sc-bZSQDF cumYul">Watchlist</div>
+          </a>
+          <a class= "nav-main-link" href="/stocks-watchlist">
+            <div class="sc-bZSQDF cumYul">Watchlist</div>
+          </a>
+          <a class= "nav-main-link" href="/positions">
+            <div class="sc-bZSQDF cumYul">Positions</div>
+          </a>
+          <a class= "nav-main-link" href="/orders">
+            <div class="sc-bZSQDF cumYul">Orders</div>
+          </a>
+        </div>
+      </div>
     </div>
   );
 };

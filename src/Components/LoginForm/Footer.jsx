@@ -1,6 +1,6 @@
 // src/components/Footer.jsx
 import React from "react";
-import "./Footer.css"; // optional if you want to move styles out
+import "./Footer.css"; // optional external CSS
 
 const Footer = () => {
   return (
@@ -17,7 +17,8 @@ const Footer = () => {
           margin: "auto",
           maxWidth: "600px",
           display: "flex",
-          justifyContent: "space-around",
+          gap: "20px", // space between links
+          justifyContent: "center",
         }}
       >
         <a className="abc" href="#">About Us</a>

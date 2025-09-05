@@ -198,6 +198,7 @@ const SignUp = () => {
               )}
 
               <button type="submit" className="signup-btn">Sign Up</button>
+              <div class="register-link"><p>Already have an account</p><a href="/signup" data-discover="true">Login</a></div>
             </form>
           </div>
         </div>
