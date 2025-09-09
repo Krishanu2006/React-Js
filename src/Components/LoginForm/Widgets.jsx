@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import ReactApexChart from "react-apexcharts";
 import dayjs from "dayjs";
+import './Widgets.css'
 
 export default function MultiIntervalChart() {
   const [date, setDate] = useState(null);
@@ -27,7 +28,7 @@ export default function MultiIntervalChart() {
 
   const loadSMA = () => {
     return fetchData(
-      `http://localhost:8001/nifty-sma?date=${getDateStr()}&interval=${interval}`,
+      `http://localhost:8000/nifty-sma?date=${getDateStr()}&interval=${interval}`,
       json => ({
         name: "SMA",
         data: json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: p.value })),
@@ -39,7 +40,7 @@ export default function MultiIntervalChart() {
 
   const loadEMA = () => {
     return fetchData(
-      `http://localhost:8001/nifty-ema?date=${getDateStr()}&interval=${interval}&span=14`,
+      `http://localhost:8000/nifty-ema?date=${getDateStr()}&interval=${interval}&span=14`,
       data => ({
         name: "EMA",
         type: "line",
@@ -51,7 +52,7 @@ export default function MultiIntervalChart() {
 
   const loadRSI = () => {
     return fetchData(
-      `http://localhost:8001/nifty-rsi?date=${getDateStr()}&interval=${interval}&span=14`,
+      `http://localhost:8000/nifty-rsi?date=${getDateStr()}&interval=${interval}&span=14`,
       data => ({
         name: "RSI",
         type: "line",
@@ -67,7 +68,7 @@ export default function MultiIntervalChart() {
     const formattedDate = date.toISOString().split("T")[0];
 
     try {
-      const res = await fetch(`http://localhost:8001/nifty-bb?date=${formattedDate}&interval=${interval}`);
+      const res = await fetch(`http://localhost:8000/nifty-bb?date=${formattedDate}&interval=${interval}`);
       const data = await res.json();
 
       if (!data || data.length === 0) return [];
@@ -101,34 +102,38 @@ export default function MultiIntervalChart() {
 
   const loadMACD = () => {
     return fetchData(
-      `http://localhost:8001/nifty-macd?date=${getDateStr()}&interval=${interval}`,
+      `http://localhost:8000/nifty-macd?date=${getDateStr()}&interval=${interval}`,
       data => [
         {
           name: "MACD",
           type: "line",
           color: "#008FFB",
-          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.macd }))
+          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.macd })),
+          yAxisIndex: 1
         },
         {
           name: "Signal",
           type: "line",
           color: "#FF4560",
-          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.signal }))
+          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.signal })),
+          yAxisIndex: 1
         },
         {
           name: "Histogram",
           type: "area",
           color: "#00E396",
-          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.histogram }))
+          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.histogram })),
+          yAxisIndex: 1
         }
       ],
       []
     );
   };
 
+
   const loadLineChart = async () => {
     if (!date) return alert("Select a date");
-    const url = `http://localhost:8001/nifty-range?date=${getDateStr()}&interval=${interval}`;
+    const url = `http://localhost:8000/nifty-range?date=${getDateStr()}&interval=${interval}`;
     const res = await fetch(url);
     const json = await res.json();
     const priceData = json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: p.NIFTY }));
@@ -138,7 +143,7 @@ export default function MultiIntervalChart() {
 
   const loadCandlestickChart = async () => {
     if (!date) return alert("Select a date");
-    const url = `http://localhost:8001/nifty-candles?date=${getDateStr()}&interval=${interval}`;
+    const url = `http://localhost:8000/nifty-candles?date=${getDateStr()}&interval=${interval}`;
     const res = await fetch(url);
     const json = await res.json();
     const candleData = json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: [p.open, p.high, p.low, p.close] }));
@@ -146,18 +151,27 @@ export default function MultiIntervalChart() {
     setLineSeries([]);
   };
 
+  const candleOptions = {
+    chart: { type: "candlestick", zoom: { enabled: true } },
+    xaxis: { type: "datetime", labels: { datetimeUTC: false } },
+    yaxis: [
+      { seriesName: "Candlestick", title: { text: "Price" } },
+      { opposite: true, seriesName: "MACD", title: { text: "MACD" } }
+    ],
+    title: { text: "NIFTY Candlestick Chart", align: "left" }
+  };
+
   const lineOptions = {
     chart: { type: "line", zoom: { enabled: true } },
     xaxis: { type: "datetime", labels: { datetimeUTC: false } },
+    yaxis: [
+      { seriesName: "NIFTY", title: { text: "Price" } },
+      { opposite: true, seriesName: "MACD", title: { text: "MACD" } }
+    ],
     stroke: { width: 2 },
     title: { text: "NIFTY Line Chart", align: "left" }
   };
 
-  const candleOptions = {
-    chart: { type: "candlestick", zoom: { enabled: true } },
-    xaxis: { type: "datetime", labels: { datetimeUTC: false } },
-    title: { text: "NIFTY Candlestick Chart", align: "left" }
-  };
 
   useEffect(() => {
     const applyIndicator = async () => {
@@ -185,37 +199,39 @@ export default function MultiIntervalChart() {
   }, [indicator]);
 
   return (
-    <div>
+    <div className="multi-interval-container">
       <h2>Select Date & Interval</h2>
-      <label>
-        Date&nbsp;
-        <input type="date" onChange={e => setDate(new Date(e.target.value))} />
-      </label>
-      &nbsp;&nbsp;
-      <label>
-        Interval&nbsp;
-        <select value={interval} onChange={e => setInterval(e.target.value)}>
-          <option value="1sec">1 sec</option>
-          <option value="30sec">30 sec</option>
-          <option value="1min">1 min</option>
-          <option value="5min">5 min</option>
-        </select>
-      </label>
-      &nbsp;&nbsp;
-      <button onClick={loadLineChart} disabled={!date}>Line Chart</button>
-      &nbsp;
-      <button onClick={loadCandlestickChart} disabled={!date}>Candlestick</button>
-      &nbsp;
-      <select onChange={e => setIndicator(e.target.value)} value={indicator}>
-        <option value="">-- Indicator --</option>
-        <option value="macd">MACD</option>
-        <option value="rsi">RSI</option>
-        <option value="sma">SMA</option>
-        <option value="ema">EMA</option>
-        <option value="bb">Bollinger Bands</option>
-      </select>
 
-      <div style={{ marginTop: "20px" }}>
+      <div className="controls">
+        <label>
+          Date&nbsp;
+          <input type="date" onChange={e => setDate(new Date(e.target.value))} />
+        </label>
+
+        <label>
+          Interval&nbsp;
+          <select value={interval} onChange={e => setInterval(e.target.value)}>
+            <option value="1sec">1 sec</option>
+            <option value="30sec">30 sec</option>
+            <option value="1min">1 min</option>
+            <option value="5min">5 min</option>
+          </select>
+        </label>
+
+        <button onClick={loadLineChart} disabled={!date}>Line Chart</button>
+        <button onClick={loadCandlestickChart} disabled={!date}>Candlestick</button>
+
+        <select onChange={e => setIndicator(e.target.value)} value={indicator}>
+          <option value="">-- Indicator --</option>
+          <option value="macd">MACD</option>
+          <option value="rsi">RSI</option>
+          <option value="sma">SMA</option>
+          <option value="ema">EMA</option>
+          <option value="bb">Bollinger Bands</option>
+        </select>
+      </div>
+
+      <div className="chart-wrapper">
         {candleSeries.length > 0 && (
           <ReactApexChart options={candleOptions} series={candleSeries} type="candlestick" height={500} />
         )}

@@ -7,22 +7,22 @@ import Layout from './Components/LoginForm/Common';
 import Widgets from './Components/LoginForm/Widgets';
 import Header from './Components/LoginForm/Header';
 import Footer from './Components/LoginForm/Footer'
+import DropDown from './Components/LoginForm/DropDown';
 
 function App() {
   return (
     <Router>
-      <Header/>
       <Routes>
         <Route path="/" element={<LoginForm />} />
         <Route path="/signup" element={<SignUp />} />
         {/* Authenticated routes */}
         <Route path="/" element={<Layout />}>
-          <Route path="/dropdown" element={<div>Welcome to Dashboard</div>} />
+          <Route path="/dropdown" element={<DropDown/>} />
           <Route path="/widgets" element={<Widgets />} />
-          {/* Add more nested routes here */}
         </Route>
+        <Route path='/header' element={<Header/>}/>
+        <Route path='/footer' element={<Footer/>}/>
       </Routes>
-      <Footer/>
     </Router>
   );
 }
