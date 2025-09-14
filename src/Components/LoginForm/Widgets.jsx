@@ -28,7 +28,7 @@ export default function MultiIntervalChart() {
 
   const loadSMA = () => {
     return fetchData(
-      `${process.env.BACKEND_URL}/nifty-sma?date=${getDateStr()}&interval=${interval}`,
+      `${process.env.REACT_APP_BACKEND_URL}/nifty-sma?date=${getDateStr()}&interval=${interval}`,
       json => ({
         name: "SMA",
         data: json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: p.value })),
@@ -40,7 +40,7 @@ export default function MultiIntervalChart() {
 
   const loadEMA = () => {
     return fetchData(
-      `${process.env.BACKEND_URL}/nifty-ema?date=${getDateStr()}&interval=${interval}&span=14`,
+      `${process.env.REACT_APP_BACKEND_URL}/nifty-ema?date=${getDateStr()}&interval=${interval}&span=14`,
       data => ({
         name: "EMA",
         type: "line",
@@ -52,7 +52,7 @@ export default function MultiIntervalChart() {
 
   const loadRSI = () => {
     return fetchData(
-      `${process.env.BACKEND_URL}/nifty-rsi?date=${getDateStr()}&interval=${interval}&span=14`,
+      `${process.env.REACT_APP_BACKEND_URL}/nifty-rsi?date=${getDateStr()}&interval=${interval}&span=14`,
       data => ({
         name: "RSI",
         type: "line",
@@ -68,7 +68,7 @@ export default function MultiIntervalChart() {
     const formattedDate = date.toISOString().split("T")[0];
 
     try {
-      const res = await fetch(`${process.env.BACKEND_URL}/nifty-bb?date=${formattedDate}&interval=${interval}`);
+      const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/nifty-bb?date=${formattedDate}&interval=${interval}`);
       const data = await res.json();
 
       if (!data || data.length === 0) return [];
@@ -102,7 +102,7 @@ export default function MultiIntervalChart() {
 
   const loadMACD = () => {
     return fetchData(
-      `${process.env.BACKEND_URL}/nifty-macd?date=${getDateStr()}&interval=${interval}`,
+      `${process.env.REACT_APP_BACKEND_URL}/nifty-macd?date=${getDateStr()}&interval=${interval}`,
       data => [
         {
           name: "MACD",
@@ -133,7 +133,7 @@ export default function MultiIntervalChart() {
 
   const loadLineChart = async () => {
     if (!date) return alert("Select a date");
-    const url = `${process.env.BACKEND_URL}/nifty-range?date=${getDateStr()}&interval=${interval}`;
+    const url = `${process.env.REACT_APP_BACKEND_URL}/nifty-range?date=${getDateStr()}&interval=${interval}`;
     const res = await fetch(url);
     const json = await res.json();
     const priceData = json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: p.NIFTY }));
@@ -143,7 +143,7 @@ export default function MultiIntervalChart() {
 
   const loadCandlestickChart = async () => {
     if (!date) return alert("Select a date");
-    const url = `${process.env.BACKEND_URL}/nifty-candles?date=${getDateStr()}&interval=${interval}`;
+    const url = `${process.env.REACT_APP_BACKEND_URL}/nifty-candles?date=${getDateStr()}&interval=${interval}`;
     const res = await fetch(url);
     const json = await res.json();
     const candleData = json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: [p.open, p.high, p.low, p.close] }));

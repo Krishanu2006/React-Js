@@ -55,7 +55,7 @@ const SignUp = () => {
     } else {
       setPasswordMismatch(false);
     }
-    const response = await fetch(`${process.env.BACKEND_URL}/register`, {
+    const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/register`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -202,7 +202,7 @@ const SignUp = () => {
                 )}
 
                 <button type="submit" className="signup-btn">Sign Up</button>
-                <div class="register-link"><p>Already have an account</p><a href="/signup" data-discover="true">Login</a></div>
+                <div class="register-link"><p>Already have an account</p><a href="/" data-discover="true">Login</a></div>
               </form>
             </div>
           </div>

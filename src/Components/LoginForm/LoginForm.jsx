@@ -19,11 +19,12 @@ const LoginForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const response = await fetch(`${process.env.BACKEND_URL}/login` , {
+    const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formData),
     });
+    console.log("test" ,process.env.REACT_APP_BACKEND_URL)
 
     if (response.ok) {
       navigate("/DropDown");
@@ -36,7 +37,7 @@ const LoginForm = () => {
 
   return (
     <>
-      <Header/>
+      <Header />
       <div className="login-wrapper">
         <div className="login-container">
           {/* Left Section */}
@@ -104,7 +105,7 @@ const LoginForm = () => {
           </div>
         </div>
       </div>
-      <Footer/>
+      <Footer />
     </>
   );
 };
