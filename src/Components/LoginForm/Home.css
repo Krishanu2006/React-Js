@@ -1,0 +1,73 @@
+/* Make dropdown/header fixed */
+.dropdown-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Main container under dropdown */
+.home-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px); /* adjust for header height */
+  margin-top: 60px;
+  background: #f8fafc; /* light background */
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #1e293b; /* dark text */
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* Toolbar (Theme + Search) */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.toolbar select,
+.toolbar input {
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 14px;
+  outline: none;
+}
+
+.toolbar select:focus,
+.toolbar input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+/* Grid wrapper */
+.ag-theme-quartz,
+.ag-theme-balham,
+.ag-theme-material,
+.ag-theme-alpine {
+  height: 100%;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff; /* white card background */
+  padding: 10px;
+  box-sizing: border-box;
+  border: 1px solid #e2e8f0;
+}
+
+/* Sidebar */
+.ag-theme-quartz .ag-side-bar,
+.ag-theme-balham .ag-side-bar,
+.ag-theme-material .ag-side-bar,
+.ag-theme-alpine .ag-side-bar {
+  background: #f8fafc;
+  border-left: 1px solid #e2e8f0;
+}

@@ -1,4 +1,4 @@
-
+/* Navbar container */
 .dashboard {
   position: fixed;
   top: 0;
@@ -10,10 +10,11 @@
   padding: 12px 30px;
   box-shadow: 1px 2px 6px -3px #a1a0a0;
   z-index: 1000;
-  border-bottom: solid 1px #cdcdcd;
+  border-bottom: 1px solid #cdcdcd;
+  background-color: #fff; /* stays white even when scrolled */
 }
 
-/* Style for logo or title on left */
+/* Logo & brand name (left) */
 .dashboard-left {
   flex: 0 0 20%;
   display: flex;
@@ -21,30 +22,73 @@
   align-items: center;
 }
 
-.dashboard .dropdown-container{
-    display: flex;
-    justify-content: space-between;
-    gap:50px;
-    margin-right: 22px;
+.logo {
+  height: 40px;
+  margin-right: 10px;
 }
-.dropdown-container a{
-    text-decoration:none;
-    color: black;
 
+.brand-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
 }
-.dropdown-container :hover{
+
+/* Navigation links (right) */
+.dropdown-container {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  margin-right: 22px;
+}
+
+.dropdown-container a {
+  text-decoration: none;
+  color: #333;
+  font-size: 16px;
+  transition: color 0.2s ease;
+}
+
+.dropdown-container a:hover {
+  color: #0073e6;
   text-decoration: underline;
-  
 }
-.dropdown-container .dropcontent{
+
+/* Dropdown wrapper */
+.dropdown {
+  position: relative;
+}
+
+/* Profile button */
+.dropbtn {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* Dropdown popup */
+.dropcontent {
   position: absolute;
-  top: 100%;
-  right: 40px;
-  background-color: white;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  top: 100%; /* just below button */
+  right: 0;
+  background-color: #fff;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
   display: flex;
   flex-direction: column;
-  min-width: 100px;
-  border-radius: 5px;
-  padding: 5px 5px;
+  min-width: 160px;
+  border-radius: 6px;
+  padding: 8px 0;
+  z-index: 2000;
+  border: 1px solid #eaeaea;
+}
+
+/* Links inside dropdown */
+.dropcontent a {
+  padding: 10px 15px;
+  font-size: 15px;
+  color: #333;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.dropcontent a:hover {
+  background-color: #f5f5f5;
 }

@@ -27,7 +27,10 @@ const LoginForm = () => {
     console.log("test" ,process.env.REACT_APP_BACKEND_URL)
 
     if (response.ok) {
-      navigate("/DropDown");
+      const data = await response.json()
+      localStorage.setItem("isLoggedIn","true")
+      localStorage.setItem("token",data.access_token)
+      navigate("/home");
     } else {
       const err = await response.json();
       const message = typeof err.detail === 'string' ? err.detail : JSON.stringify(err.detail);

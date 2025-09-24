@@ -1,0 +1,56 @@
+.account-page {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 20px;
+  text-align: center;
+}
+
+.account-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  margin-bottom: 20px;
+}
+
+.account-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  margin-right: 20px;
+  object-fit: cover;
+  border: 3px solid #007bff;
+}
+
+.account-info {
+  text-align: left;
+}
+
+.account-info p {
+  font-size: 1.1rem;
+  margin: 6px 0;
+}
+
+.account-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.account-actions button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #007bff;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.account-actions button:hover {
+  background: #0056b3;
+}

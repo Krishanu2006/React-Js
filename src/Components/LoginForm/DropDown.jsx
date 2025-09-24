@@ -1,9 +1,15 @@
-
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import './DropDown.css'
+import { Link, useNavigate } from 'react-router-dom';
+import './DropDown.css';
+
 const DropDown = () => {
     const [isOpen, setIsOpen] = useState(false);
+    const navigate = useNavigate();
+    const handleLogout = () => {
+        localStorage.removeItem("isLoggedIn"); // clear session
+        navigate("/"); // go back to login page
+    };
+
     return (
         <div className="dashboard">
             <div className="dashboard-left">
@@ -19,16 +25,21 @@ const DropDown = () => {
                 <Link to="/">Home</Link>
                 <Link to="/about">About</Link>
                 <Link to="/widgets">Widgets</Link>
-                <div className='dropdown'
+
+                {/* Dropdown */}
+                <div
+                    className="dropdown"
                     onMouseEnter={() => setIsOpen(true)}
                     onMouseLeave={() => setIsOpen(false)}
                 >
-                    <a href="#" className='dropbtn'>Profile ▾</a>
+                    <span className="dropbtn">Profile ▾</span>
                     {isOpen && (
                         <div className="dropcontent">
                             <Link to="/settings">Settings</Link>
                             <Link to="/account">Account</Link>
-                            <Link to="/logout">Logout</Link>
+                            <button onClick={handleLogout} className="logout-btn">
+                                Logout
+                            </button>
                         </div>
                     )}
                 </div>
