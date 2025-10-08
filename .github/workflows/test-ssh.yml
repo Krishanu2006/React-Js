@@ -24,4 +24,11 @@ jobs:
             git clone https://$GIT_TOKEN@github.com/Krishanu2006/React-Js.git temp-src
 
             cp -r ./temp-src/src/ .
-            pm2 restart all || pm2 start npm --name "my-app" -- run start
+
+            if pm2 describe my-app > /dev/null; then
+              echo "♻️ Restarting existing PM2 process: my-app"
+              pm2 restart npm --name "my-app" -- run start
+            else
+              echo "🚀 Starting new PM2 process: my-app"
+              pm2 start npm --name "my-app" -- run start
+            fi
