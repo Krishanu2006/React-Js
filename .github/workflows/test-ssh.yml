@@ -27,8 +27,8 @@ jobs:
 
             if pm2 describe my-app > /dev/null; then
               echo "♻️ Restarting existing PM2 process: my-app"
-              pm2 restart npm --name "my-app" -- run start
+              pm2 restart my-app
             else
               echo "🚀 Starting new PM2 process: my-app"
-              pm2 start npm --name "my-app" -- run start
+              pm2 start npm --name "my-app" -- start
             fi
