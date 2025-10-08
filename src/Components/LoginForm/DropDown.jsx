@@ -5,10 +5,15 @@ import './DropDown.css';
 const DropDown = () => {
     const [isOpen, setIsOpen] = useState(false);
     const navigate = useNavigate();
-    const handleLogout = () => {
-        localStorage.removeItem("isLoggedIn"); // clear session
-        navigate("/"); // go back to login page
-    };
+    const isLoggedIn = localStorage.getItem("isLoggedIn");
+    const handleHomeClick = (e) =>{
+        if(isLoggedIn){
+            e.preventDefault()
+            return
+        }else{
+            navigate("/")
+        }
+    }
 
     return (
         <div className="dashboard">
@@ -22,7 +27,7 @@ const DropDown = () => {
             </div>
 
             <div className="dropdown-container">
-                <Link to="/">Home</Link>
+                <Link to="/" onClick={handleHomeClick}>Home</Link>
                 <Link to="/about">About</Link>
                 <Link to="/widgets">Widgets</Link>
 
