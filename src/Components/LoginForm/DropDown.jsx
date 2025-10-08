@@ -5,12 +5,17 @@ import './DropDown.css';
 const DropDown = () => {
     const [isOpen, setIsOpen] = useState(false);
     const navigate = useNavigate();
+    const handleLogout = () => {
+        localStorage.removeItem("token"); // or your auth key
+        window.location.href = "/";       // redirect to login
+    };
+
     const isLoggedIn = localStorage.getItem("isLoggedIn");
-    const handleHomeClick = (e) =>{
-        if(isLoggedIn){
+    const handleHomeClick = (e) => {
+        if (isLoggedIn) {
             e.preventDefault()
             return
-        }else{
+        } else {
             navigate("/")
         }
     }
