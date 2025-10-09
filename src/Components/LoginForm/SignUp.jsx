@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import './SignUp.css';
 import { useNavigate } from 'react-router-dom';
@@ -83,8 +82,20 @@ const SignUp = () => {
       }
 
     } else if (data.status === 1) {
+      localStorage.setItem("isLoggedIn", "true")
+      localStorage.setItem("token", data.access_token)
+      if (data.user) {
+        localStorage.setItem("user", JSON.stringify(data.user))
+      } else {
+        localStorage.setItem("user", JSON.stringify({
+          fname: formData.fname,
+          lname: formData.lname,
+          email: formData.email,
+          username: formData.username
+        }))
+      }
       setShowModal(false);
-      navigate('/Dropdown');
+      navigate('/Home');
     } else {
       alert("Unexpected error");
     }
@@ -93,7 +104,7 @@ const SignUp = () => {
 
   return (
     <>
-      <Header/>
+      <Header />
       <div className="sign-wrapper">
         <div className="sign-container">
           <div className="sign-left">
@@ -214,5 +225,4 @@ const SignUp = () => {
 
   );
 };
-
 export default SignUp;

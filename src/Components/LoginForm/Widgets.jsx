@@ -3,6 +3,8 @@ import React, { useState, useEffect } from "react";
 import ReactApexChart from "react-apexcharts";
 import dayjs from "dayjs";
 import './Widgets.css'
+import DropDown from "./DropDown";
+
 
 export default function MultiIntervalChart() {
   const [date, setDate] = useState(null);
@@ -199,45 +201,50 @@ export default function MultiIntervalChart() {
   }, [indicator]);
 
   return (
-    <div className="multi-interval-container">
-      <h2>Select Date & Interval</h2>
-
-      <div className="controls">
-        <label>
-          Date&nbsp;
-          <input type="date" onChange={e => setDate(new Date(e.target.value))} />
-        </label>
-
-        <label>
-          Interval&nbsp;
-          <select value={interval} onChange={e => setInterval(e.target.value)}>
-            <option value="1sec">1 sec</option>
-            <option value="30sec">30 sec</option>
-            <option value="1min">1 min</option>
-            <option value="5min">5 min</option>
-          </select>
-        </label>
-
-        <button onClick={loadLineChart} disabled={!date}>Line Chart</button>
-        <button onClick={loadCandlestickChart} disabled={!date}>Candlestick</button>
-
-        <select onChange={e => setIndicator(e.target.value)} value={indicator}>
-          <option value="">-- Indicator --</option>
-          <option value="macd">MACD</option>
-          <option value="rsi">RSI</option>
-          <option value="sma">SMA</option>
-          <option value="ema">EMA</option>
-          <option value="bb">Bollinger Bands</option>
-        </select>
+    <div className="overall">
+      <div className="header">
+        <DropDown/>
       </div>
+      <div className="multi-interval-container">
+        <h2>Select Date & Interval</h2>
 
-      <div className="chart-wrapper">
-        {candleSeries.length > 0 && (
-          <ReactApexChart options={candleOptions} series={candleSeries} type="candlestick" height={500} />
-        )}
-        {lineSeries.length > 0 && (
-          <ReactApexChart options={lineOptions} series={lineSeries} type="line" height={500} />
-        )}
+        <div className="controls">
+          <label>
+            Date&nbsp;
+            <input type="date" onChange={e => setDate(new Date(e.target.value))} />
+          </label>
+
+          <label>
+            Interval&nbsp;
+            <select value={interval} onChange={e => setInterval(e.target.value)}>
+              <option value="1sec">1 sec</option>
+              <option value="30sec">30 sec</option>
+              <option value="1min">1 min</option>
+              <option value="5min">5 min</option>
+            </select>
+          </label>
+
+          <button onClick={loadLineChart} disabled={!date}>Line Chart</button>
+          <button onClick={loadCandlestickChart} disabled={!date}>Candlestick</button>
+
+          <select onChange={e => setIndicator(e.target.value)} value={indicator}>
+            <option value="">-- Indicator --</option>
+            <option value="macd">MACD</option>
+            <option value="rsi">RSI</option>
+            <option value="sma">SMA</option>
+            <option value="ema">EMA</option>
+            <option value="bb">Bollinger Bands</option>
+          </select>
+        </div>
+
+        <div className="chart-wrapper">
+          {candleSeries.length > 0 && (
+            <ReactApexChart options={candleOptions} series={candleSeries} type="candlestick" height={500} />
+          )}
+          {lineSeries.length > 0 && (
+            <ReactApexChart options={lineOptions} series={lineSeries} type="line" height={500} />
+          )}
+        </div>
       </div>
     </div>
   );

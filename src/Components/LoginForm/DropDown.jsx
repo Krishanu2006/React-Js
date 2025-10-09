@@ -12,9 +12,9 @@ const DropDown = () => {
 
     const isLoggedIn = localStorage.getItem("isLoggedIn");
     const handleHomeClick = (e) => {
+        e.preventDefault()
         if (isLoggedIn) {
-            e.preventDefault()
-            return
+            navigate("/home")
         } else {
             navigate("/")
         }
