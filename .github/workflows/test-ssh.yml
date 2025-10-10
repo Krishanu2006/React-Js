@@ -25,10 +25,10 @@ jobs:
 
             cp -r ./temp-src/src/ .
 
-            if pm2 describe my-app > /dev/null; then
-              echo "♻️ Restarting existing PM2 process: my-app"
-              pm2 restart my-app
-            else
-              echo "🚀 Starting new PM2 process: my-app"
-              pm2 start npm --name "my-app" -- start
-            fi
+            # if pm2 describe my-app > /dev/null; then
+            #   echo "♻️ Restarting existing PM2 process: my-app"
+            #   pm2 restart my-app
+            # else
+            #   echo "🚀 Starting new PM2 process: my-app"
+            #   pm2 start npm --name "my-app" -- start
+            # fi
