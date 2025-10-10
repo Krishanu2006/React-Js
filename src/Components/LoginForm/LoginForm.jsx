@@ -9,7 +9,7 @@ const LoginForm = () => {
     username_or_email: '',
     password: '',
   });
-
+  const [errorMessage, setErrorMessage] = useState('')
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -25,16 +25,13 @@ const LoginForm = () => {
       body: JSON.stringify(formData),
     });
     console.log("test" ,process.env.REACT_APP_BACKEND_URL)
-
-    if (response.ok) {
-      const data = await response.json()
+    const data = await response.json()
+    if (data.status===1) {
       localStorage.setItem("isLoggedIn","true")
       localStorage.setItem("token",data.access_token)
       navigate("/home");
     } else {
-      const err = await response.json();
-      const message = typeof err.detail === 'string' ? err.detail : JSON.stringify(err.detail);
-      alert("Login failed: " + message);
+      setErrorMessage(data.message)
     }
   };
 
@@ -104,6 +101,11 @@ const LoginForm = () => {
                   <Link to="/signup">Sign up</Link>
                 </div>
               </form>
+              {errorMessage && (
+                <div className="popup">
+                  {errorMessage}
+                </div>
+              )}
             </div>
           </div>
         </div>
