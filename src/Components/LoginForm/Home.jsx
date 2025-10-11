@@ -8,22 +8,16 @@ import {
   themeBalham,
   themeMaterial,
   themeQuartz,
-} from "ag-grid-community"
-import { SideBarModule, ColumnsToolPanelModule, FiltersToolPanelModule } from "ag-grid-enterprise";  // ✅ needed for sidebar
+} from "ag-grid-community";
 import DropDown from "./DropDown"
 import Footer from "./Footer"
 import "./Home.css"
 
-// ✅ Import grid CSS (required for sidebar to render)
-import "ag-grid-community/styles/ag-grid.css"
 import "ag-grid-community/styles/ag-theme-quartz.css"
 
 // ✅ Register required modules
 ModuleRegistry.registerModules([
   AllCommunityModule,
-  SideBarModule,
-  ColumnsToolPanelModule,  // ✅ for "Columns" panel
-  FiltersToolPanelModule,  // ✅ for "Filters" panel
 ]);
 
 // ✅ Themes
@@ -48,7 +42,7 @@ const Home = () => {
   ])
 
   useEffect(() => {
-    fetch("http://localhost:8000/nifty")
+    fetch(`${process.env.REACT_APP_BACKEND_URL}/nifty`)
       .then(res => res.json())
       .then(data => {
         console.log("Fetched data:", data)
@@ -76,26 +70,8 @@ const Home = () => {
           rowData={rowData}
           columnDefs={columnDefs}
           animateRows={true}
-          sideBar={{
-            position: "right", // ✅ sidebar on right
-            toolPanels: [
-              {
-                id: "columns",
-                labelDefault: "Columns",
-                labelKey: "columns",
-                iconKey: "columns",
-                toolPanel: "agColumnsToolPanel",
-              },
-              {
-                id: "filters",
-                labelDefault: "Filters",
-                labelKey: "filters",
-                iconKey: "filter",
-                toolPanel: "agFiltersToolPanel",
-              },
-            ],
-            defaultToolPanel: "columns", // ✅ open columns by default
-          }}
+          pagination={true}
+          paginationPageSize={20}
         />
       </div>
 
