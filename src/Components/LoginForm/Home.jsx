@@ -1,102 +1,166 @@
 'use client'
 import React, { useState, useEffect } from "react"
 import { AgGridReact } from "ag-grid-react"
+import ReactApexChart from "react-apexcharts"
+import { useNavigate } from "react-router-dom"
 import {
   ModuleRegistry,
   AllCommunityModule,
-  themeAlpine,
-  themeBalham,
-  themeMaterial,
-  themeQuartz,
-} from "ag-grid-community";
-import DropDown from "./DropDown"
-import Footer from "./Footer"
+} from "ag-grid-community"
 import "./Home.css"
+import "ag-grid-community/styles/ag-theme-alpine.css"
 
-import "ag-grid-community/styles/ag-theme-quartz.css"
-
-// ✅ Register required modules
-ModuleRegistry.registerModules([
-  AllCommunityModule,
-]);
-
-// ✅ Themes
-const themes = [
-  { id: "themeQuartz", theme: themeQuartz },
-  { id: "themeBalham", theme: themeBalham },
-  { id: "themeMaterial", theme: themeMaterial },
-  { id: "themeAlpine", theme: themeAlpine },
-]
+ModuleRegistry.registerModules([AllCommunityModule])
 
 const Home = () => {
   const [rowData, setRowData] = useState([])
-  const [theme, setTheme] = useState(themes[0]) // ✅ default theme
+  const [selectedIndustry, setSelectedIndustry] = useState("")
+  const [chartType, setChartType] = useState("industry")
+  const [pieData, setPieData] = useState()
+  const [industries, setIndustries] = useState([])
+  const [pieTitle, setPieTitle] = useState("Industrywise Weight")
+  const navigate = useNavigate();
 
-  const [columnDefs] = useState([
-    { field: "sl_no", headerName: "Sl. No.", sortable: true, filter: "agNumberColumnFilter" },
-    { field: "company", headerName: "Company", sortable: true, filter: true },
-    { field: "industry", headerName: "Industry", sortable: true, filter: true },
-    { field: "market_cap", headerName: "Market Cap", sortable: true, filter: "agNumberColumnFilter" },
-    { field: "symbol", headerName: "Symbol", sortable: true, filter: true },
-    { field: "weightage", headerName: "Weightage", sortable: true, filter: "agNumberColumnFilter" },
-  ])
+  useEffect(() => {
+    const checkAuth = async () => {
+      const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/me`, {
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (!data.logged_in) navigate("/");
+    };
+    checkAuth();
+  }, [navigate]);
 
+  const columnDefs = [
+    { field: "sl_no", headerName: "Sl. No.", sortable: true },
+    { field: "company", headerName: "Company", sortable: true },
+    { field: "industry", headerName: "Industry", sortable: true },
+    { field: "market_cap", headerName: "Market Cap", sortable: true },
+    { field: "symbol", headerName: "Symbol", sortable: true },
+    { field: "weightage", headerName: "Weightage", sortable: true }
+  ]
+
+  const getIndustryWiseWeight = (data) => {
+    const map = {}
+    data.forEach(item => {
+      const industry = item.industry
+      const weight = parseFloat(item.weightage.replace("%", ""))
+      map[industry] = (map[industry] || 0) + weight
+    })
+    return map
+  }
+  const getCompanyWise = () => {
+    if (!selectedIndustry) {
+      alert("Please Select an Industry")
+      return
+    }
+    const companydata = rowData.filter(item => item.industry === selectedIndustry).map(item => ({
+      name: item.company,
+      y: parseFloat(item.weightage)
+    }))
+  }
+
+  // ✅ Fetch data from backend once
   useEffect(() => {
     fetch(`${process.env.REACT_APP_BACKEND_URL}/nifty`)
       .then(res => res.json())
       .then(data => {
-        console.log("Fetched data:", data)
         setRowData(data.data)
+
+        const uniqueIndustries = [...new Set(data.data.map(item => item.industry))]
+        setIndustries(uniqueIndustries)
       })
+
       .catch(err => console.error("Fetch error:", err))
   }, [])
 
   return (
     <div className="home-container">
-      <div className="header">
-        <DropDown />
-      </div>
+      <h2 style={{ textAlign: "center", marginBottom: "10px" }}>
+        NIFTY Companies Table
+      </h2>
 
-      {/* ✅ Theme selector */}
-      <div className="theme-selector">
-        <label style={{ marginRight: 10 }}>Theme:</label>
-        <ThemeSelector options={themes} value={theme} setValue={setTheme} />
-      </div>
-
-      {/* ✅ Grid with sidebar */}
-      <div style={{ height: 600, width: "100%" }}>
+      <div className="ag-theme-alpine" style={{ width: "100%", height: "600px" }}>
         <AgGridReact
-          theme={theme.theme}
           rowData={rowData}
           columnDefs={columnDefs}
-          animateRows={true}
-          pagination={true}
-          paginationPageSize={20}
+          onRowClicked={(params) => setSelectedIndustry(params.data.industry)}
+          onGridReady={(params) => params.api.sizeColumnsToFit()}
         />
       </div>
+      <div className="chart">
 
-      <div className="footer">
-        <Footer />
+        {/* Chart Type Dropdown */}
+        <select className="chartDropdown" value={chartType} onChange={(e) => setChartType(e.target.value)}>
+          <option value="industry">Industry Wise</option>
+          <option value="company">Company Wise</option>
+        </select>
+
+        {/* ✅ Show Industry Dropdown Only For Company Wise */}
+        {chartType === "company" && (
+          <select className="chartDropdown"
+            value={selectedIndustry}
+            onChange={(e) => setSelectedIndustry(e.target.value)}
+          >
+            <option value="">Select Industry</option>
+            {industries.map((ind, index) => (
+              <option key={index} value={ind}>{ind}</option>
+            ))}
+          </select>
+        )}
+
+        <button className="btn" onClick={() => {
+          if (chartType === "industry") {
+            const industryData = getIndustryWiseWeight(rowData)
+            setPieData(Object.keys(industryData).map(name => ({
+              name,
+              y: industryData[name]
+            })))
+            setPieTitle("Industry wise Weightage Distribution")
+          }
+          else {
+            if (!selectedIndustry) {
+              alert("Please select an Industry")
+              return
+            }
+            const companydata = rowData.filter(item => item.industry === selectedIndustry).map(item => ({
+              name: item.company,
+              y: parseFloat(item.weightage.replace("%", ""))
+            }))
+            setPieData(companydata)
+            setPieTitle(`${selectedIndustry} - Company Wise Distribution`)
+          }
+        }}>
+          Apply
+        </button>
+        {pieData && (
+          <div className="chart-container">
+            <ReactApexChart
+              type="pie"
+              width="500"
+              height="450"
+              series={pieData.map(item => item.y)}
+              options={{
+                title: {
+                  text: pieTitle,
+                  align: "center",
+                  style: { fontSize: "18px" }
+                },
+                labels: pieData.map(item => item.name),
+                legend: { position: "bottom" },
+                tooltip: {
+                  y: {
+                    formatter: (value) => `${value.toFixed(2)}%`
+                  }
+                }
+              }}
+            />
+          </div>
+        )}
       </div>
-    </div>
+    </div >
   )
 }
-
-// ✅ Theme dropdown
-const ThemeSelector = ({ options, value, setValue }) => (
-  <select
-    onChange={(e) =>
-      setValue(options.find((t) => t?.id === e.currentTarget.value) || null)
-    }
-    value={value?.id}
-    style={{ marginBottom: 10, padding: 5 }}
-  >
-    {options.map((option, i) => (
-      <option key={i} value={option?.id}>
-        {option?.id}
-      </option>
-    ))}
-  </select>
-)
 
 export default Home

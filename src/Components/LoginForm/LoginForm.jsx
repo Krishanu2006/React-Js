@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
 import './LoginForm.css';
 import { Link, useNavigate } from 'react-router-dom';
-import Header from './Header';
-import Footer from './Footer';
+import { ColumnGroupService } from 'ag-grid-community';
 
 const LoginForm = () => {
   const [formData, setFormData] = useState({
     username_or_email: '',
     password: '',
   });
-  const [errorMessage, setErrorMessage] = useState('')
+  const [errorMassage, setErrorMassage] = useState('');
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -19,25 +18,31 @@ const LoginForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData),
-    });
-    console.log("test" ,process.env.REACT_APP_BACKEND_URL)
-    const data = await response.json()
-    if (data.status===1) {
-      localStorage.setItem("isLoggedIn","true")
-      localStorage.setItem("token",data.access_token)
-      navigate("/home");
-    } else {
-      setErrorMessage(data.message)
+    try {
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/login`, {
+        method: "POST",
+        credentials: "include", // ✅ SAVE SESSION COOKIE
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+      console.log(data);
+
+      if (data.status === 1) {
+        navigate("/home");
+      } else {
+        setErrorMassage(data.message);
+      }
+    } catch (error) {
+      console.error(error);
+      setErrorMassage("Login failed. Try again.");
     }
   };
 
+
   return (
     <>
-      <Header />
       <div className="login-wrapper">
         <div className="login-container">
           {/* Left Section */}
@@ -101,16 +106,15 @@ const LoginForm = () => {
                   <Link to="/signup">Sign up</Link>
                 </div>
               </form>
-              {errorMessage && (
+              {errorMassage && (
                 <div className="popup">
-                  {errorMessage}
+                  {errorMassage}
                 </div>
               )}
             </div>
           </div>
         </div>
       </div>
-      <Footer />
     </>
   );
 };

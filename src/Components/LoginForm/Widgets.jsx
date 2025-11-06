@@ -1,5 +1,6 @@
 // ✅ Updated React Component: MultiIntervalChart.jsx
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import ReactApexChart from "react-apexcharts";
 import dayjs from "dayjs";
 import './Widgets.css'
@@ -12,6 +13,15 @@ export default function MultiIntervalChart() {
   const [lineSeries, setLineSeries] = useState([]);
   const [candleSeries, setCandleSeries] = useState([]);
   const [indicator, setIndicator] = useState("");
+  const navigate = useNavigate(); // ✅ Add this line
+
+  useEffect(() => {
+    const isLoggedIn = sessionStorage.getItem("isLoggedIn");
+    if (isLoggedIn !== "true") {
+      navigate("/"); // ✅ Now it will work without ESLint error
+    }
+  }, [navigate]);
+
 
   const getDateStr = () => dayjs(date).format("YYYY-MM-DD");
 
@@ -203,7 +213,7 @@ export default function MultiIntervalChart() {
   return (
     <div className="overall">
       <div className="header">
-        <DropDown/>
+        <DropDown />
       </div>
       <div className="multi-interval-container">
         <h2>Select Date & Interval</h2>

@@ -5,20 +5,40 @@ import './DropDown.css';
 const DropDown = () => {
     const [isOpen, setIsOpen] = useState(false);
     const navigate = useNavigate();
-    const handleLogout = () => {
-        localStorage.removeItem("token"); // or your auth key
-        window.location.href = "/";       // redirect to login
+    const checkSession = async () => {
+        try {
+            const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/check-session`, {
+                method: "GET",
+                credentials: "include"  // VERY IMPORTANT ✅
+            });
+
+            const data = await res.json();
+            return data.loggedIn;
+        } catch {
+            return false;
+        }
     };
 
-    const isLoggedIn = localStorage.getItem("isLoggedIn");
-    const handleHomeClick = (e) => {
-        e.preventDefault()
-        if (isLoggedIn) {
-            navigate("/home")
+
+    const handleLogout = async () => {
+        await fetch(`${process.env.REACT_APP_BACKEND_URL}/logout`, {
+            method: "POST",
+            credentials: "include"
+        });
+        navigate("/");
+        window.location.reload();
+    };
+
+    const handleHomeClick = async (e) => {
+        e.preventDefault();
+        const loggedIn = await checkSession();
+        if (loggedIn) {
+            navigate("/home");
         } else {
-            navigate("/")
+            navigate("/");
         }
     }
+
 
     return (
         <div className="dashboard">
@@ -36,7 +56,6 @@ const DropDown = () => {
                 <Link to="/about">About</Link>
                 <Link to="/widgets">Widgets</Link>
 
-                {/* Dropdown */}
                 <div
                     className="dropdown"
                     onMouseEnter={() => setIsOpen(true)}

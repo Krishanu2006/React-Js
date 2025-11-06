@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import './SignUp.css';
 import { useNavigate } from 'react-router-dom';
-import Header from './Header';
-import Footer from './Footer';
 
 const SignUp = () => {
   const navigate = useNavigate();
@@ -104,7 +102,6 @@ const SignUp = () => {
 
   return (
     <>
-      <Header />
       <div className="sign-wrapper">
         <div className="sign-container">
           <div className="sign-left">
@@ -219,7 +216,6 @@ const SignUp = () => {
           </div>
         </div>
       </div>
-      <Footer/>
     </>
 
 
