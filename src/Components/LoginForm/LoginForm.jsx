@@ -21,16 +21,30 @@ const LoginForm = () => {
     try {
       const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/login`, {
         method: "POST",
-        credentials: "include", // ✅ SAVE SESSION COOKIE
+        credentials: "include", // ✅ ensures session cookie is stored
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 
       const data = await response.json();
-      console.log(data);
+      console.log("LOGIN RESPONSE:", data);
 
       if (data.status === 1) {
-        navigate("/home");
+        // ✅ Optional: Save minimal info in localStorage (for faster UI)
+        localStorage.setItem("user", JSON.stringify(data.user));
+
+        // ✅ Check backend session
+        const check = await fetch(`${process.env.REACT_APP_BACKEND_URL}/check-session`, {
+          credentials: "include",
+        });
+        const session = await check.json();
+        console.log("SESSION CHECK:", session);
+
+        if (session.loggedIn) {
+          navigate("/home"); // or "/dropdown" or "/widgets"
+        } else {
+          alert("Session not created properly. Try again.");
+        }
       } else {
         setErrorMassage(data.message);
       }
@@ -39,6 +53,7 @@ const LoginForm = () => {
       setErrorMassage("Login failed. Try again.");
     }
   };
+
 
 
   return (

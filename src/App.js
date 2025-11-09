@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route } from 'react-router-dom';
 import LoginForm from './Components/LoginForm/LoginForm';
 import SignUp from './Components/LoginForm/SignUp';
 import Widgets from './Components/LoginForm/Widgets';
@@ -13,13 +13,13 @@ function App() {
   return (
     <Router>
       <Routes>
-        {/* Public pages layout */}
+        {/* Public layout */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<LoginForm />} />
           <Route path="/signup" element={<SignUp />} />
         </Route>
 
-        {/* Protected pages layout */}
+        {/* Protected layout */}
         <Route element={<ProtectedRoute />}>
           <Route element={<ProtectedLayout />}>
             <Route path="/home" element={<Home />} />

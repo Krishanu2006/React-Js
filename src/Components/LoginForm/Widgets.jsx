@@ -1,4 +1,3 @@
-// ✅ Updated React Component: MultiIntervalChart.jsx
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ReactApexChart from "react-apexcharts";
@@ -13,14 +12,24 @@ export default function MultiIntervalChart() {
   const [lineSeries, setLineSeries] = useState([]);
   const [candleSeries, setCandleSeries] = useState([]);
   const [indicator, setIndicator] = useState("");
-  const navigate = useNavigate(); // ✅ Add this line
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const isLoggedIn = sessionStorage.getItem("isLoggedIn");
-    if (isLoggedIn !== "true") {
-      navigate("/"); // ✅ Now it will work without ESLint error
-    }
+    const checkAuth = async () => {
+      try {
+        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/me`, {
+          credentials: "include",
+        });
+        const data = await res.json();
+        if (!data.logged_in) navigate("/");
+      } catch (err) {
+        console.error("Auth check failed:", err);
+        navigate("/");
+      }
+    };
+    checkAuth();
   }, [navigate]);
+
 
 
   const getDateStr = () => dayjs(date).format("YYYY-MM-DD");
@@ -145,19 +154,35 @@ export default function MultiIntervalChart() {
 
   const loadLineChart = async () => {
     if (!date) return alert("Select a date");
+
     const url = `${process.env.REACT_APP_BACKEND_URL}/nifty-range?date=${getDateStr()}&interval=${interval}`;
     const res = await fetch(url);
     const json = await res.json();
+    console.log("nifty-range response:", json); // 🟢 Add this line
+
+    if (!Array.isArray(json)) {
+      console.error("Expected an array, got:", json);
+      alert("Invalid response format from /nifty-range endpoint");
+      return;
+    }
+
     const priceData = json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: p.NIFTY }));
     setLineSeries([{ name: "NIFTY", data: priceData }]);
     setCandleSeries([]);
   };
+
 
   const loadCandlestickChart = async () => {
     if (!date) return alert("Select a date");
     const url = `${process.env.REACT_APP_BACKEND_URL}/nifty-candles?date=${getDateStr()}&interval=${interval}`;
     const res = await fetch(url);
     const json = await res.json();
+    console.log("nifty candle response: ",json)
+    if (!Array.isArray(json)) {
+      console.error("Expected an array, got:", json);
+      alert("Invalid response format from /nifty-range endpoint");
+      return;
+    }
     const candleData = json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: [p.open, p.high, p.low, p.close] }));
     setCandleSeries([{ type: "candlestick", name: "Candlestick", data: candleData }]);
     setLineSeries([]);
