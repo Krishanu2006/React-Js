@@ -61,7 +61,7 @@ const Home = () => {
     }))
   }
 
-  // ✅ Fetch data from backend once
+  // Fetch data from backend once
   useEffect(() => {
     fetch(`${process.env.REACT_APP_BACKEND_URL}/nifty`)
       .then(res => res.json())
@@ -97,7 +97,7 @@ const Home = () => {
           <option value="company">Company Wise</option>
         </select>
 
-        {/* ✅ Show Industry Dropdown Only For Company Wise */}
+        {/* Show Industry Dropdown Only For Company Wise */}
         {chartType === "company" && (
           <select className="chartDropdown"
             value={selectedIndustry}
@@ -113,10 +113,10 @@ const Home = () => {
         <button className="btn" onClick={() => {
           if (chartType === "industry") {
             const industryData = getIndustryWiseWeight(rowData)
-            setPieData(Object.keys(industryData).map(name => ({
+            setPieData([...Object.keys(industryData).map(name => ({
               name,
               y: industryData[name]
-            })))
+            }))])
             setPieTitle("Industry wise Weightage Distribution")
           }
           else {
@@ -128,7 +128,7 @@ const Home = () => {
               name: item.company,
               y: parseFloat(item.weightage.replace("%", ""))
             }))
-            setPieData(companydata)
+            setPieData([...companydata])
             setPieTitle(`${selectedIndustry} - Company Wise Distribution`)
           }
         }}>
@@ -137,6 +137,7 @@ const Home = () => {
         {pieData && (
           <div className="chart-container">
             <ReactApexChart
+              key={JSON.stringify(pieData)}
               type="pie"
               width="500"
               height="450"

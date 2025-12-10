@@ -70,7 +70,7 @@ const DropDown = () => {
                     onMouseEnter={() => setIsOpen(true)}
                     onMouseLeave={() => setIsOpen(false)}
                 >
-                    <span className="dropbtn">Profile ▾</span>
+                    <span className="dropbtn">Profile</span>
                     {isOpen && (
                         <div className="dropcontent">
                             <Link to="/settings">Settings</Link>

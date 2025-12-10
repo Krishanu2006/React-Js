@@ -158,7 +158,7 @@ export default function MultiIntervalChart() {
     const url = `${process.env.REACT_APP_BACKEND_URL}/nifty-range?date=${getDateStr()}&interval=${interval}`;
     const res = await fetch(url);
     const json = await res.json();
-    console.log("nifty-range response:", json); // 🟢 Add this line
+    console.log("nifty-range response:", json); 
 
     if (!Array.isArray(json)) {
       console.error("Expected an array, got:", json);

@@ -21,7 +21,7 @@ const LoginForm = () => {
     try {
       const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/login`, {
         method: "POST",
-        credentials: "include", // ✅ ensures session cookie is stored
+        credentials: "include", //ensures session cookie is stored
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
@@ -30,10 +30,7 @@ const LoginForm = () => {
       console.log("LOGIN RESPONSE:", data);
 
       if (data.status === 1) {
-        // ✅ Optional: Save minimal info in localStorage (for faster UI)
         localStorage.setItem("user", JSON.stringify(data.user));
-
-        // ✅ Check backend session
         const check = await fetch(`${process.env.REACT_APP_BACKEND_URL}/check-session`, {
           credentials: "include",
         });
