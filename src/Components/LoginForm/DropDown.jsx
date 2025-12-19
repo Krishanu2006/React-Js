@@ -45,6 +45,12 @@ const DropDown = () => {
         navigate(loggedIn ? "/widgets" : "/");
     };
 
+    const handleCallputClick = async(e) =>{
+        e.preventDefault()
+        const loggedIn = await checkSession();
+        navigate(loggedIn?"/callput":"/")
+    }
+
     return (
         <div className="dashboard">
             <div className="dashboard-left">
@@ -64,6 +70,8 @@ const DropDown = () => {
                 <a href="#" onClick={handleWidgetClick}>
                     Widgets
                 </a>
+                <a href="#" onClick={handleCallputClick}>Call Put</a>
+                
 
                 <div
                     className="dropdown"

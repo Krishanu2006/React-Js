@@ -8,6 +8,7 @@ import Home from './Components/LoginForm/Home';
 import ProtectedRoute from './Components/LoginForm/ProtectedRoute';
 import PublicLayout from './Components/Layout/PublicLayout';
 import ProtectedLayout from './Components/Layout/ProtectedLayout';
+import CallPut from './Components/LoginForm/CallPut';
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
             <Route path="/home" element={<Home />} />
             <Route path="/widgets" element={<Widgets />} />
             <Route path="/account" element={<Account />} />
+            <Route path='/callput' element={<CallPut/>}/>
           </Route>
         </Route>
       </Routes>

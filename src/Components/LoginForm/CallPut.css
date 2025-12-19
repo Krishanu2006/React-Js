@@ -1,0 +1,98 @@
+.callput-container {
+  padding: 12px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  background: #ffffff;
+}
+
+.callput-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;           /* increased from 20px for a more natural spacing */
+  padding: 10px 20px;  /* slightly more vertical padding */
+  align-items: center;
+  margin-bottom: 12px;
+  background: #f5f7fa;
+  border-radius: 6px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  padding-top: 3em;    /* ensures space below fixed navbar */
+}
+
+.header-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  font-size: 14px;
+  gap: 6px;            /* natural spacing between label and input/select */
+}
+
+.header-item label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #000000;
+  margin-bottom: 0;
+}
+
+.header-item input,
+.header-item select {
+  padding: 4px 6px;
+  font-size: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+
+.callput-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #ddd;
+}
+
+.callput-table th {
+  padding: 8px;
+  text-align: center;
+  background: #f0f0f0;
+  border-bottom: 1px solid #ccc;
+  font-weight: 600;
+}
+
+.callput-table td {
+  padding: 6px;
+  text-align: center;
+  border-bottom: 1px solid #eee;
+}
+
+.call-cell {
+  background: #fff8e1;
+}
+
+.put-cell {
+  background: #e8f5e9;
+}
+
+.strike-cell {
+  background: #f9f9f9;
+  font-weight: 500;
+}
+
+.atm-row {
+  background: #d1ecf1 !important;
+  font-weight: bold;
+}
+
+.callput-table tbody tr:hover {
+  background: #f1f7ff;
+}
+
+.call-head {
+  background: #fff3cd;
+}
+
+.strike-head {
+  background: #f0f0f0;
+}
+
+.put-head {
+  background: #d4edda;
+}
