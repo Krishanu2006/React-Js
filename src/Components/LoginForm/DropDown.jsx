@@ -5,6 +5,7 @@ import "./DropDown.css";
 
 const DropDown = () => {
     const [isOpen, setIsOpen] = useState(false);
+    const [tradeOpen, setTradeOpen] = useState(false)
     const navigate = useNavigate();
 
     // Check session
@@ -28,7 +29,6 @@ const DropDown = () => {
             credentials: "include",
         });
         navigate("/");
-        window.location.reload();
     };
 
     // Navigate home based on login
@@ -50,6 +50,10 @@ const DropDown = () => {
         const loggedIn = await checkSession();
         navigate(loggedIn?"/callput":"/")
     }
+    const secureNavigate = async (path) => {
+        const loggedIn = await checkSession();
+        navigate(loggedIn ? path : "/");
+    };
 
     return (
         <div className="dashboard">
@@ -67,20 +71,35 @@ const DropDown = () => {
                     Home
                 </a>
                 <Link to="/about">About</Link>
-                <a href="#" onClick={handleWidgetClick}>
-                    Widgets
-                </a>
-                <a href="#" onClick={handleCallputClick}>Call Put</a>
+                <div className="dropdown1"
+                    onMouseEnter={()=>{setTradeOpen(true)}}
+                    onMouseLeave={()=>{setTradeOpen(false)}}
+                >
+                    <span className="dropbtn1">Trade</span>
+                    {tradeOpen && (
+                        <div className="dropcontent1">
+                            <button onClick={()=>secureNavigate("/widgets")}>
+                                Widgets
+                            </button>
+                            <button onClick={()=>secureNavigate("/callput")}>
+                                Option Chain
+                            </button>
+                            <button onClick={()=>{secureNavigate("/strategy")}}>
+                                Strategy Builder
+                            </button>
+                        </div>
+                    )}
+                </div>
                 
 
                 <div
-                    className="dropdown"
+                    className="dropdown2"
                     onMouseEnter={() => setIsOpen(true)}
                     onMouseLeave={() => setIsOpen(false)}
                 >
-                    <span className="dropbtn">Profile</span>
+                    <span className="dropbtn2">Profile</span>
                     {isOpen && (
-                        <div className="dropcontent">
+                        <div className="dropcontent2">
                             <Link to="/settings">Settings</Link>
                             <Link to="/account">Account</Link>
                             <button onClick={handleLogout} className="logout-btn">

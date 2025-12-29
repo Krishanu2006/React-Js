@@ -1,0 +1,178 @@
+/* Layout */
+.strategy-container {
+  display: flex;
+  height: 100vh;
+  background-color: #f5f6fa;
+  padding-top: 3rem;
+  padding-left: 12px;
+  padding-right: 12px;
+  font-family: Arial, sans-serif;
+}
+
+.strategy-left {
+  width: 45%;
+  padding: 16px;
+  background-color: #ffffff;
+  border-right: 1px solid #ddd;
+  overflow-y: auto;
+}
+
+.strategy-right {
+  width: 55%;
+  background-color: #fafafa;
+}
+
+/* Header */
+.left-up {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.date-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nifty-price {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+
+.left-up .date-group label {
+  font-weight: bold;
+}
+
+.left-up .date-group input {
+  padding: 4px 6px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.empty-state img {
+  width: 220px;
+  opacity: 0.85;
+}
+
+/* Buttons */
+button {
+  padding: 6px 12px;
+  border: none;
+  background-color: #1976d2;
+  color: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #125ea8;
+}
+
+.delete-btn {
+  background-color: #d32f2f;
+}
+
+.delete-btn:hover {
+  background-color: #b71c1c;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+
+th {
+  background-color: #eeeeee;
+  padding: 8px;
+  font-size: 13px;
+  text-align: center;
+  border-bottom: 1px solid #ccc;
+}
+
+td {
+  padding: 6px;
+  font-size: 13px;
+  text-align: center;
+  border-bottom: 1px solid #eee;
+}
+
+tbody tr:hover {
+  background-color: #f0f7ff;
+}
+
+/* Strategy table */
+.strategy-table th,
+.strategy-table td {
+  font-size: 12px;
+}
+
+/* Strike control */
+.strike-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.strike-control button {
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+/* Premium section */
+.left-down {
+  margin-top: 16px;
+  padding: 12px;
+  background-color: #f1f8e9;
+  border: 1px solid #c5e1a5;
+  border-radius: 6px;
+}
+
+.left-down b {
+  color: #2e7d32;
+}
+
+/* Payoff info text */
+.payoff-info {
+  margin-top: 8px;
+  color: green;
+  font-size: 13px;
+}
+
+/* Dropdowns */
+select {
+  padding: 4px;
+  font-size: 12px;
+}
+
+/* Scrollbar (optional) */
+.strategy-left::-webkit-scrollbar {
+  width: 6px;
+}
+
+.strategy-left::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  border-radius: 4px;
+}
+
+.add-leg-btn {
+  margin-top: 10px;
+  padding: 8px 14px;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.add-leg-btn:hover {
+  background: #125aa3;
+}
