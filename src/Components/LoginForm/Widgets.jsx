@@ -2,284 +2,316 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ReactApexChart from "react-apexcharts";
 import dayjs from "dayjs";
-import './Widgets.css'
+import "./Widgets.css";
 import DropDown from "./DropDown";
-
 
 export default function MultiIntervalChart() {
   const [date, setDate] = useState(null);
   const [interval, setInterval] = useState("1min");
-  const [lineSeries, setLineSeries] = useState([]);
-  const [candleSeries, setCandleSeries] = useState([]);
-  const [indicator, setIndicator] = useState("");
-  const navigate = useNavigate();
 
+  const [priceSeries, setPriceSeries] = useState([]);
+  const [rsiSeries, setRsiSeries] = useState([]);
+  const [macdSeries, setMacdSeries] = useState([]);
+
+  const [chartType, setChartType] = useState("line");
+  const [indicator, setIndicator] = useState("");
+
+  const navigate = useNavigate();
+  const getDateStr = () => dayjs(date).format("YYYY-MM-DD");
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/me`, {
-          credentials: "include",
-        });
-        const data = await res.json();
-        if (!data.logged_in) navigate("/");
-      } catch (err) {
-        console.error("Auth check failed:", err);
-        navigate("/");
-      }
-    };
-    checkAuth();
+    fetch(`${process.env.REACT_APP_BACKEND_URL}/me`, {
+      credentials: "include",
+    })
+      .then(res => res.json())
+      .then(d => !d.logged_in && navigate("/"))
+      .catch(() => navigate("/"));
   }, [navigate]);
 
+  const loadLineChart = async () => {
+    if (!date) return alert("Select date");
 
-
-  const getDateStr = () => dayjs(date).format("YYYY-MM-DD");
-
-  const fetchData = async (url, mapFunc, fallback = null) => {
-    try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(await res.text());
-      const json = await res.json();
-      return mapFunc(json);
-    } catch (err) {
-      console.error(err);
-      alert(`Failed to fetch data from ${url}`);
-      return fallback;
-    }
-  };
-
-  const loadSMA = () => {
-    return fetchData(
-      `${process.env.REACT_APP_BACKEND_URL}/nifty-sma?date=${getDateStr()}&interval=${interval}`,
-      json => ({
-        name: "SMA",
-        data: json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: p.value })),
-        color: "#0a0a0aff",
-        type: "line"
-      })
+    const res = await fetch(
+      `${process.env.REACT_APP_BACKEND_URL}/nifty-range?date=${getDateStr()}&interval=${interval}`
     );
+    const data = await res.json();
+
+    setChartType("line");
+    setPriceSeries([
+      {
+        name: "NIFTY",
+        data: data.map(p => ({
+          x: `${getDateStr()}T${p.time}`,
+          y: p.NIFTY,
+        })),
+      },
+    ]);
+
+    setRsiSeries([]);
+    setMacdSeries([]);
   };
 
-  const loadEMA = () => {
-    return fetchData(
-      `${process.env.REACT_APP_BACKEND_URL}/nifty-ema?date=${getDateStr()}&interval=${interval}&span=14`,
-      data => ({
-        name: "EMA",
-        type: "line",
-        color: "#100f0fff",
-        data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.EMA }))
-      })
+  const loadCandlestickChart = async () => {
+    if (!date) return alert("Select date");
+
+    const res = await fetch(
+      `${process.env.REACT_APP_BACKEND_URL}/nifty-candles?date=${getDateStr()}&interval=${interval}`
     );
-  };
+    const data = await res.json();
 
-  const loadRSI = () => {
-    return fetchData(
-      `${process.env.REACT_APP_BACKEND_URL}/nifty-rsi?date=${getDateStr()}&interval=${interval}&span=14`,
-      data => ({
-        name: "RSI",
-        type: "line",
-        color: "#e91e63",
-        data: data
-          .filter(d => d.RSI != null && !isNaN(d.RSI))
-          .map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.RSI }))
-      })
+    setChartType("candlestick");
+    setPriceSeries([
+      {
+        name: "Candlestick",
+        type: "candlestick",
+        data: data.map(p => ({
+          x: `${getDateStr()}T${p.time}`,
+          y: [p.open, p.high, p.low, p.close],
+        })),
+      },
+    ]);
+
+    setRsiSeries([]);
+    setMacdSeries([]);
+  };
+  const applyPriceIndicator = async () => {
+    if (!indicator || indicator === "rsi" || indicator === "macd") return;
+
+    const urlMap = {
+      sma: "/nifty-sma",
+      ema: "/nifty-ema",
+      bb: "/nifty-bb",
+    };
+
+    const res = await fetch(
+      `${process.env.REACT_APP_BACKEND_URL}${urlMap[indicator]}?date=${getDateStr()}&interval=${interval}`
     );
-  };
+    const data = await res.json();
 
-  const loadBB = async () => {
-    const formattedDate = date.toISOString().split("T")[0];
+    let series = [];
 
-    try {
-      const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/nifty-bb?date=${formattedDate}&interval=${interval}`);
-      const data = await res.json();
-
-      if (!data || data.length === 0) return [];
-
-      return [
+    if (indicator === "bb") {
+      series = [
         {
           name: "SMA",
           type: "line",
-          color: "#FFA500",
-          data: data.map(d => ({ x: `${formattedDate}T${d.time}`, y: d.sma }))
+          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.sma })),
         },
         {
-          name: "Upper Band",
+          name: "Upper",
           type: "line",
-          color: "#f006e4ff",
-          data: data.map(d => ({ x: `${formattedDate}T${d.time}`, y: d.upper }))
+          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.upper })),
         },
         {
-          name: "Lower Band",
+          name: "Lower",
           type: "line",
-          color: "#3315b9ff",
-          data: data.map(d => ({ x: `${formattedDate}T${d.time}`, y: d.lower }))
-        }
+          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.lower })),
+        },
       ];
-    } catch (err) {
-      console.error("Error fetching BB:", err);
-      return [];
+    } else {
+      series = [
+        {
+          name: indicator.toUpperCase(),
+          type: "line",
+          data: data.map(d => ({
+            x: `${getDateStr()}T${d.time}`,
+            y: d.value ?? d.EMA,
+          })),
+        },
+      ];
     }
+
+    setPriceSeries(prev => [prev[0], ...series]);
   };
 
-
-  const loadMACD = () => {
-    return fetchData(
-      `${process.env.REACT_APP_BACKEND_URL}/nifty-macd?date=${getDateStr()}&interval=${interval}`,
-      data => [
-        {
-          name: "MACD",
-          type: "line",
-          color: "#008FFB",
-          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.macd })),
-          yAxisIndex: 1
-        },
-        {
-          name: "Signal",
-          type: "line",
-          color: "#FF4560",
-          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.signal })),
-          yAxisIndex: 1
-        },
-        {
-          name: "Histogram",
-          type: "area",
-          color: "#00E396",
-          data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.histogram })),
-          yAxisIndex: 1
-        }
-      ],
-      []
+  const loadRSI = async () => {
+    const res = await fetch(
+      `${process.env.REACT_APP_BACKEND_URL}/nifty-rsi?date=${getDateStr()}&interval=${interval}`
     );
+    const data = await res.json();
+
+    setRsiSeries([
+      {
+        name: "RSI",
+        data: data.map(d => ({
+          x: `${getDateStr()}T${d.time}`,
+          y: d.RSI,
+        })),
+      },
+    ]);
   };
 
+  const loadMACD = async () => {
+    const res = await fetch(
+      `${process.env.REACT_APP_BACKEND_URL}/nifty-macd?date=${getDateStr()}&interval=${interval}`
+    );
+    const data = await res.json();
 
-  const loadLineChart = async () => {
-    if (!date) return alert("Select a date");
-
-    const url = `${process.env.REACT_APP_BACKEND_URL}/nifty-range?date=${getDateStr()}&interval=${interval}`;
-    const res = await fetch(url);
-    const json = await res.json();
-    console.log("nifty-range response:", json); 
-
-    if (!Array.isArray(json)) {
-      console.error("Expected an array, got:", json);
-      alert("Invalid response format from /nifty-range endpoint");
-      return;
-    }
-
-    const priceData = json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: p.NIFTY }));
-    setLineSeries([{ name: "NIFTY", data: priceData }]);
-    setCandleSeries([]);
+    setMacdSeries([
+      {
+        name: "MACD",
+        type: "line",
+        data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.macd })),
+      },
+      {
+        name: "Signal",
+        type: "line",
+        data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.signal })),
+      },
+      {
+        name: "Histogram",
+        type: "bar",
+        data: data.map(d => ({ x: `${getDateStr()}T${d.time}`, y: d.histogram })),
+      },
+    ]);
   };
-
-
-  const loadCandlestickChart = async () => {
-    if (!date) return alert("Select a date");
-    const url = `${process.env.REACT_APP_BACKEND_URL}/nifty-candles?date=${getDateStr()}&interval=${interval}`;
-    const res = await fetch(url);
-    const json = await res.json();
-    console.log("nifty candle response: ",json)
-    if (!Array.isArray(json)) {
-      console.error("Expected an array, got:", json);
-      alert("Invalid response format from /nifty-range endpoint");
-      return;
-    }
-    const candleData = json.map(p => ({ x: `${getDateStr()}T${p.time}`, y: [p.open, p.high, p.low, p.close] }));
-    setCandleSeries([{ type: "candlestick", name: "Candlestick", data: candleData }]);
-    setLineSeries([]);
-  };
-
-  const candleOptions = {
-    chart: { type: "candlestick", zoom: { enabled: true } },
-    xaxis: { type: "datetime", labels: { datetimeUTC: false } },
-    yaxis: [
-      { seriesName: "Candlestick", title: { text: "Price" } },
-      { opposite: true, seriesName: "MACD", title: { text: "MACD" } }
-    ],
-    title: { text: "NIFTY Candlestick Chart", align: "left" }
-  };
-
-  const lineOptions = {
-    chart: { type: "line", zoom: { enabled: true } },
-    xaxis: { type: "datetime", labels: { datetimeUTC: false } },
-    yaxis: [
-      { seriesName: "NIFTY", title: { text: "Price" } },
-      { opposite: true, seriesName: "MACD", title: { text: "MACD" } }
-    ],
-    stroke: { width: 2 },
-    title: { text: "NIFTY Line Chart", align: "left" }
-  };
-
 
   useEffect(() => {
-    const applyIndicator = async () => {
-      if (!indicator) return;
+    if (!indicator) return;
 
-      let data = [];
-      if (indicator === "sma") data = [await loadSMA()];
-      else if (indicator === "ema") data = [await loadEMA()];
-      else if (indicator === "rsi") data = [await loadRSI()];
-      else if (indicator === "bb") data = await loadBB();
-      else if (indicator === "macd") data = await loadMACD();
-
-      if (!data || data.length === 0) return;
-
-      if (candleSeries.length > 0) {
-        const base = candleSeries.find(s => s.type === "candlestick");
-        setCandleSeries([base, ...data]);
-      } else if (lineSeries.length > 0) {
-        const base = lineSeries.find(s => s.name === "NIFTY");
-        setLineSeries([base, ...data]);
-      }
-    };
-
-    applyIndicator();
+    if (indicator === "rsi") loadRSI();
+    else if (indicator === "macd") loadMACD();
+    else applyPriceIndicator();
   }, [indicator]);
+
+  const priceOptions = {
+    chart: { zoom: { enabled: true } },
+    colors : [
+      "#2962FF",
+      "#000000ff",
+      "#e9ba12ff",
+      "#e60edfff"
+    ],
+    xaxis: {
+      type: "datetime",
+      labels: { datetimeUTC: false }
+    },
+    yaxis: {
+      labels: {
+        formatter: val => val.toFixed(2)
+      }
+    },
+    stroke : {
+      width : 2
+    },
+    title: { text: "NIFTY", align: "left" },
+  };
+
+  const rsiOptions = {
+    chart: { height: 200 },
+    xaxis: {
+      type: "datetime",
+      labels: { datetimeUTC: false }
+    },
+    yaxis: {
+      min: 0,
+      max: 100,
+      labels: {
+        formatter: val => val.toFixed(2)
+      }
+    },
+    annotations: {
+      yaxis: [
+        { y: 70, borderColor: "#ff0000" },
+        { y: 30, borderColor: "#00ff00" },
+      ],
+    },
+    stroke : {
+      width : [2,2,2]
+    },
+    title: { text: "RSI", align: "left" },
+  };
+
+  const macdOptions = {
+    chart: { height: 300 },
+    colors: [
+      "#2962FF",
+      "#FF6D00",
+    ],
+    xaxis: {
+      type: "datetime",
+      labels: { datetimeUTC: false }
+    },
+    yaxis: {
+      labels: {
+        formatter: val => val.toFixed(2)
+      }
+    },
+    plotOptions: {
+      bar: {
+        columnWidth: "70%",
+        colors: {
+          ranges: [
+            {
+              from: Number.NEGATIVE_INFINITY,
+              to: 0,
+              color: "#e53935"
+            },
+            {
+              from: 0,
+              to: Number.POSITIVE_INFINITY,
+              color: "#47ee5aff"
+            }
+          ]
+        }
+      }
+    },
+    stroke: {
+      width: [2, 2, 3]
+    },
+    title: { text: "MACD", align: "left" },
+  };
 
   return (
     <div className="overall">
-      <div className="header">
-        <DropDown />
+      <DropDown />
+
+      <div className="controls">
+        <input type="date" onChange={e => setDate(new Date(e.target.value))} />
+
+        <select value={interval} onChange={e => setInterval(e.target.value)}>
+          <option value="1min">1 min</option>
+          <option value="5min">5 min</option>
+        </select>
+
+        <button onClick={loadLineChart}>Line</button>
+        <button onClick={loadCandlestickChart}>Candlestick</button>
+
+        <select onChange={e => setIndicator(e.target.value)}>
+          <option value="">-- Indicator --</option>
+          <option value="sma">SMA</option>
+          <option value="ema">EMA</option>
+          <option value="bb">BB</option>
+          <option value="rsi">RSI</option>
+          <option value="macd">MACD</option>
+        </select>
       </div>
-      <div className="multi-interval-container">
-        <h2>Select Date & Interval</h2>
 
-        <div className="controls">
-          <label>
-            Date&nbsp;
-            <input type="date" onChange={e => setDate(new Date(e.target.value))} />
-          </label>
+      <div className="chart-wrapper">
+        {priceSeries.length > 0 && (
+          <ReactApexChart
+            options={priceOptions}
+            series={priceSeries}
+            type={chartType}
+            height={500}
+          />
+        )}
 
-          <label>
-            Interval&nbsp;
-            <select value={interval} onChange={e => setInterval(e.target.value)}>
-              <option value="1sec">1 sec</option>
-              <option value="30sec">30 sec</option>
-              <option value="1min">1 min</option>
-              <option value="5min">5 min</option>
-            </select>
-          </label>
+        {rsiSeries.length > 0 && (
+          <ReactApexChart
+            options={rsiOptions}
+            series={rsiSeries}
+            type="line"
+            height={400}
+          />
+        )}
 
-          <button onClick={loadLineChart} disabled={!date}>Line Chart</button>
-          <button onClick={loadCandlestickChart} disabled={!date}>Candlestick</button>
-
-          <select onChange={e => setIndicator(e.target.value)} value={indicator}>
-            <option value="">-- Indicator --</option>
-            <option value="macd">MACD</option>
-            <option value="rsi">RSI</option>
-            <option value="sma">SMA</option>
-            <option value="ema">EMA</option>
-            <option value="bb">Bollinger Bands</option>
-          </select>
-        </div>
-
-        <div className="chart-wrapper">
-          {candleSeries.length > 0 && (
-            <ReactApexChart options={candleOptions} series={candleSeries} type="candlestick" height={500} />
-          )}
-          {lineSeries.length > 0 && (
-            <ReactApexChart options={lineOptions} series={lineSeries} type="line" height={500} />
-          )}
-        </div>
+        {macdSeries.length > 0 && (
+          <ReactApexChart
+            options={macdOptions}
+            series={macdSeries}
+            height={400}
+          />
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 /* General container styling */
 .overall {
+  padding: 3rem 12px;
   min-height: 100vh;
   background: #f3f4f6; /* light gray background */
   display: flex;

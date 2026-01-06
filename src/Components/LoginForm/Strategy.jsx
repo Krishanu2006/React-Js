@@ -152,7 +152,7 @@ const Strategy = () => {
 
     setTotalPremium(
       res.data.legs.reduce(
-        (sum, l) => sum + l.premium * l.lot * 50,
+        (sum, l) => sum + l.premium ,
         0
       )
     );
@@ -342,13 +342,18 @@ const Strategy = () => {
 
       <div className="strategy-right">
         {payoffChartData.length > 0 && (
-          <ResponsiveContainer width="100%" height={350}>
-            <LineChart data={payoffChartData}>
+          <ResponsiveContainer width="90%" height={350}>
+            <LineChart data={payoffChartData} margin={{ top: 20, right: 20, left: 50, bottom: 20 }}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="spot" />
+              <XAxis dataKey="spot" type="number" domain={['dataMin','dataMax']}/>
               <YAxis />
               <Tooltip />
               <ReferenceLine y={0} />
+              <ReferenceLine 
+                x = {niftyData?.spot_price}
+                stroke="red"
+                strokeDasharray="4 4"
+              />
               <Area dataKey="pnl" />
               <Line dataKey="pnl" dot={false} />
             </LineChart>
