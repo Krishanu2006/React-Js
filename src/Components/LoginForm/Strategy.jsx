@@ -2,17 +2,19 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import "./Strategy.css";
 import noTrading from "../assets/no-trade.png";
+import { ReferenceArea } from "recharts";
 import {
   LineChart,
   Line,
   XAxis,
   YAxis,
-  CartesianGrid,
+  //CartesianGrid,
   Tooltip,
   ReferenceLine,
   ResponsiveContainer,
   Area
 } from "recharts";
+// import { addDays, format, isWeekend, parseISO } from "date-fns";
 
 const Strategy = () => {
   const [date, setDate] = useState("2024-01-01");
@@ -24,6 +26,78 @@ const Strategy = () => {
   const [totalPremium, setTotalPremium] = useState(0);
   const [payoffChartData, setPayoffChartData] = useState([]);
   const [expiryDates, setExpiryDates] = useState([]);
+  const [sigmaLevels, setSigmaLevels] = useState(null);
+  const [xDomain, setXDomain] = useState(["dataMin", "dataMax"]);
+  const [refAreaLeft, setRefAreaLeft] = useState(null);
+  const [refAreaRight, setRefAreaRight] = useState(null);
+  // const [dateList, setDateList] = useState([]);
+  // const [currentDate, setCurrentDate] = useState(new Date());
+
+  // useEffect(() => {
+  //   if (!expiryDates.length) return;
+
+  //   const minExpiry = new Date(expiryDates[0]);
+  //   const dates = [];
+  //   let d = new Date(); // today
+  //   while (d <= minExpiry) {
+  //     if (!isWeekend(d)) {
+  //       dates.push(new Date(d));
+  //     }
+  //     d = addDays(d, 1);
+  //   }
+  //   setDateList(dates);
+  //   setCurrentDate(dates[dates.length - 1] || new Date());
+  //   setDate(dates[dates.length - 1]?.toISOString().split("T")[0]);
+  // }, [expiryDates]);
+  // <div className="date-slider">
+  //   <input
+  //     type="range"
+  //     min={0}
+  //     max={dateList.length - 1}
+  //     value={dateList.findIndex(d => format(d, "yyyy-MM-dd") === format(currentDate, "yyyy-MM-dd"))}
+  //     onChange={(e) => {
+  //       const idx = parseInt(e.target.value);
+  //       const newDate = dateList[idx];
+  //       setCurrentDate(newDate);
+  //       setDate(format(newDate, "yyyy-MM-dd")); // update backend fetch
+  //     }}
+  //   />
+  //   <div className="date-label">
+  //     {currentDate ? format(currentDate, "dd MMM yyyy") : ""}
+  //   </div>
+  // </div>
+
+  // const onMouseDown = (e) => {
+  //   console.log("DOWN EVENT:", e);
+  //   console.log("DOWN LABEL:", e?.activeLabel);
+  //   if (e && e.activeLabel) setRefAreaLeft(e.activeLabel);
+  // };
+
+  // const onMouseMove = (e) => {
+  //   if (refAreaLeft && e) {
+  //     console.log("MOVE LABEL:", e?.activeLabel);
+  //     if (e.activeLabel) setRefAreaRight(e.activeLabel);
+  //   }
+  // };
+
+  // const onMouseUp = () => {
+  //   console.log("MOUSE UP");
+  //   if (refAreaLeft && refAreaRight && refAreaLeft !== refAreaRight) {
+  //     const left = Math.min(refAreaLeft, refAreaRight);
+  //     const right = Math.max(refAreaLeft, refAreaRight);
+  //     console.log("SETTING DOMAIN:", left, right);
+  //     setXDomain([left, right]);
+  //   }
+  //   setRefAreaLeft(null);
+  //   setRefAreaRight(null);
+  // };
+  const resetZoom = () => {
+    setRefAreaLeft(null);
+    setRefAreaRight(null);
+    setXDomain(["dataMin", "dataMax"]);
+  };
+
+
 
   useEffect(() => {
     axios
@@ -146,16 +220,18 @@ const Strategy = () => {
     setPayoffChartData(
       res.data.spot_prices.map((s, i) => ({
         spot: s,
-        pnl: res.data.payoff[i]
+        pnl: res.data.payoff[i],
+        bs: res.data.bs_payoff[i]
       }))
     );
 
     setTotalPremium(
       res.data.legs.reduce(
-        (sum, l) => sum + l.premium ,
+        (sum, l) => sum + l.premium,
         0
       )
     );
+    setSigmaLevels(res.data.sigma);
   };
 
   useEffect(() => {
@@ -168,6 +244,24 @@ const Strategy = () => {
       setView("EMPTY");
     }
   }, [trades]);
+
+  const changeStrike = async (idx, delta) => {
+    if (!optionChain.length) return;
+
+    setTrades(prev =>
+      prev.map((t, i) => {
+        if (i === idx) {
+          const newStrike = t.strike + delta;
+          const row = optionChain.find(r => r.strike === newStrike) || t;
+          const price = t.option_type === "CE" ? row.call : row.put;
+          return { ...t, strike: newStrike, call: row.call, put: row.put, price };
+        }
+        return t;
+      })
+    );
+  };
+
+
 
   return (
     <div className="strategy-container">
@@ -273,7 +367,15 @@ const Strategy = () => {
                       </select>
                     </td>
 
-                    <td>{t.strike}</td>
+                    <td>
+                      <div className="strike-control">
+                        <button onClick={() => changeStrike(i, -50)}>-</button>
+                        <span>{t.strike}</span>
+                        <button onClick={() => changeStrike(i, 50)}>+</button>
+                      </div>
+                    </td>
+
+
 
                     <td>
                       <select
@@ -342,22 +444,119 @@ const Strategy = () => {
 
       <div className="strategy-right">
         {payoffChartData.length > 0 && (
-          <ResponsiveContainer width="90%" height={350}>
-            <LineChart data={payoffChartData} margin={{ top: 20, right: 20, left: 50, bottom: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="spot" type="number" domain={['dataMin','dataMax']}/>
-              <YAxis />
-              <Tooltip />
-              <ReferenceLine y={0} />
-              <ReferenceLine 
-                x = {niftyData?.spot_price}
-                stroke="red"
-                strokeDasharray="4 4"
-              />
-              <Area dataKey="pnl" />
-              <Line dataKey="pnl" dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
+          <>
+            <div style={{ textAlign: "right", marginBottom: 8 }}>
+              <button className="zoom-reset-btn" onClick={resetZoom}>
+                Reset Zoom
+              </button>
+            </div>
+
+            <ResponsiveContainer width="100%" height={380}>
+              <LineChart
+                data={payoffChartData}
+                margin={{ top: 20, right: 30, left: 50, bottom: 20 }}
+                onMouseDown={(e) => {
+                  if (e && e.activeLabel != null) {
+                    setRefAreaLeft(e.activeLabel);
+                  }
+                }}
+                onMouseMove={(e) => {
+                  if (refAreaLeft != null && e && e.activeLabel != null) {
+                    setRefAreaRight(e.activeLabel);
+                  }
+                }}
+                onMouseUp={() => {
+                  if (
+                    refAreaLeft != null &&
+                    refAreaRight != null &&
+                    refAreaLeft !== refAreaRight
+                  ) {
+                    const left = Math.min(refAreaLeft, refAreaRight);
+                    const right = Math.max(refAreaLeft, refAreaRight);
+                    setXDomain([left, right]);
+                  }
+                  setRefAreaLeft(null);
+                  setRefAreaRight(null);
+                }}
+              >
+
+                <XAxis
+                  dataKey="spot"
+                  type="number"
+                  scale="linear"
+                  domain={xDomain}
+                  allowDataOverflow
+                  tickCount={6}
+                  tickFormatter={(v) => v.toLocaleString()}
+                />
+
+                <YAxis tickFormatter={(v) => v.toLocaleString()} />
+
+                <Tooltip
+                  formatter={(v) => [`₹ ${v.toFixed(0)}`, "PnL"]}
+                  labelFormatter={(l) => `Spot: ${l}`}
+                />
+
+                {/* Zero PnL */}
+                <ReferenceLine y={0} stroke="#999" />
+
+                {/* Current Spot */}
+                <ReferenceLine
+                  x={niftyData?.spot_price}
+                  stroke="red"
+                  strokeDasharray="4 4"
+                  label={{ value: "Spot", position: "top", fill: "red" }}
+                />
+
+                {/* Sigma Levels */}
+                {sigmaLevels &&
+                  [
+                    { x: sigmaLevels.minus_2, label: "-2SD", stroke: "#9b59b6", dash: "2 2" },
+                    { x: sigmaLevels.minus_1, label: "-1SD", stroke: "#f39c12", dash: "3 3" },
+                    { x: sigmaLevels.plus_1, label: "+1SD", stroke: "#f39c12", dash: "3 3" },
+                    { x: sigmaLevels.plus_2, label: "+2SD", stroke: "#9b59b6", dash: "2 2" },
+                  ].map((l, i) => (
+                    <ReferenceLine
+                      key={i}
+                      x={l.x}
+                      stroke={l.stroke}
+                      strokeDasharray={l.dash}
+                      label={{ value: l.label, position: "top" }}
+                    />
+                  ))}
+
+                {/* Drag Selection */}
+                {refAreaLeft != null && refAreaRight != null && (
+                  <ReferenceArea
+                    x1={refAreaLeft}
+                    x2={refAreaRight}
+                    strokeOpacity={0.2}
+                  />
+                )}
+
+                {/* Payoff Area */}
+                <Area dataKey="pnl" type="monotone" fillOpacity={0.15} />
+
+                {/* Expiry Payoff */}
+                <Line dataKey="pnl" type="monotone" dot={false} strokeWidth={2} />
+
+                {/* BS Curve */}
+                <Line
+                  dataKey="bs"
+                  type="monotone"
+                  dot={false}
+                  stroke="green"
+                  strokeDasharray="5 5"
+                  strokeWidth={2}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+
+            {/* Debug */}
+            {/* <div style={{ fontSize: 12 }}>
+              Domain: {JSON.stringify(xDomain)}
+            </div> */}
+          </>
         )}
       </div>
     </div>
