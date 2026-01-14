@@ -15,6 +15,8 @@ import {
   Area
 } from "recharts";
 // import { addDays, format, isWeekend, parseISO } from "date-fns";
+import Slider from "rc-slider";
+import "rc-slider/assets/index.css";
 
 const Strategy = () => {
   const [date, setDate] = useState("2024-01-01");
@@ -30,74 +32,12 @@ const Strategy = () => {
   const [xDomain, setXDomain] = useState(["dataMin", "dataMax"]);
   const [refAreaLeft, setRefAreaLeft] = useState(null);
   const [refAreaRight, setRefAreaRight] = useState(null);
-  // const [dateList, setDateList] = useState([]);
-  // const [currentDate, setCurrentDate] = useState(new Date());
-
-  // useEffect(() => {
-  //   if (!expiryDates.length) return;
-
-  //   const minExpiry = new Date(expiryDates[0]);
-  //   const dates = [];
-  //   let d = new Date(); // today
-  //   while (d <= minExpiry) {
-  //     if (!isWeekend(d)) {
-  //       dates.push(new Date(d));
-  //     }
-  //     d = addDays(d, 1);
-  //   }
-  //   setDateList(dates);
-  //   setCurrentDate(dates[dates.length - 1] || new Date());
-  //   setDate(dates[dates.length - 1]?.toISOString().split("T")[0]);
-  // }, [expiryDates]);
-  // <div className="date-slider">
-  //   <input
-  //     type="range"
-  //     min={0}
-  //     max={dateList.length - 1}
-  //     value={dateList.findIndex(d => format(d, "yyyy-MM-dd") === format(currentDate, "yyyy-MM-dd"))}
-  //     onChange={(e) => {
-  //       const idx = parseInt(e.target.value);
-  //       const newDate = dateList[idx];
-  //       setCurrentDate(newDate);
-  //       setDate(format(newDate, "yyyy-MM-dd")); // update backend fetch
-  //     }}
-  //   />
-  //   <div className="date-label">
-  //     {currentDate ? format(currentDate, "dd MMM yyyy") : ""}
-  //   </div>
-  // </div>
-
-  // const onMouseDown = (e) => {
-  //   console.log("DOWN EVENT:", e);
-  //   console.log("DOWN LABEL:", e?.activeLabel);
-  //   if (e && e.activeLabel) setRefAreaLeft(e.activeLabel);
-  // };
-
-  // const onMouseMove = (e) => {
-  //   if (refAreaLeft && e) {
-  //     console.log("MOVE LABEL:", e?.activeLabel);
-  //     if (e.activeLabel) setRefAreaRight(e.activeLabel);
-  //   }
-  // };
-
-  // const onMouseUp = () => {
-  //   console.log("MOUSE UP");
-  //   if (refAreaLeft && refAreaRight && refAreaLeft !== refAreaRight) {
-  //     const left = Math.min(refAreaLeft, refAreaRight);
-  //     const right = Math.max(refAreaLeft, refAreaRight);
-  //     console.log("SETTING DOMAIN:", left, right);
-  //     setXDomain([left, right]);
-  //   }
-  //   setRefAreaLeft(null);
-  //   setRefAreaRight(null);
-  // };
+  const [value, setValue] = useState(50);
   const resetZoom = () => {
     setRefAreaLeft(null);
     setRefAreaRight(null);
     setXDomain(["dataMin", "dataMax"]);
   };
-
-
 
   useEffect(() => {
     axios
@@ -207,6 +147,7 @@ const Strategy = () => {
       `${process.env.REACT_APP_BACKEND_URL}/strategy-payoff`,
       {
         date,
+        slider_days: value,
         legs: trades.map(t => ({
           strike: t.strike,
           expiry_days: getExpiryDays(t.expiry),
@@ -243,7 +184,7 @@ const Strategy = () => {
       setTotalPremium(0);
       setView("EMPTY");
     }
-  }, [trades]);
+  }, [trades, value]);
 
   const changeStrike = async (idx, delta) => {
     if (!optionChain.length) return;
@@ -261,6 +202,38 @@ const Strategy = () => {
     );
   };
 
+  const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+  const formatDateLabel = (d) =>
+    new Date(d).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+
+  // Days between two dates
+  const diffDays = (from, to) =>
+    Math.max(0, Math.round((new Date(to) - new Date(from)) / MS_PER_DAY));
+
+  // Date from base + days
+  const dateFromOffset = (base, days) =>
+    new Date(new Date(base).getTime() + days * MS_PER_DAY);
+  const selectedExpiry =
+    trades.length > 0
+      ? trades[0].expiry
+      : expiryDates.length > 0
+        ? expiryDates[0].toISOString()
+        : null;
+
+  // inclusive days → slider reaches expiry date
+  const maxDays = selectedExpiry
+    ? Math.max(0, diffDays(date, selectedExpiry))
+    : 0;
+
+
+  useEffect(() => {
+    setValue(v => Math.min(v, maxDays));
+  }, [maxDays]);
 
 
   return (
@@ -551,11 +524,49 @@ const Strategy = () => {
                 />
               </LineChart>
             </ResponsiveContainer>
+            {selectedExpiry && (
+              <div style={{ width: 420, margin: "40px auto" }}>
+                <h2>Date Line Slider</h2>
+                <Slider
+                  min={0}
+                  max={maxDays}
+                  step={1}
+                  value={value}
+                  onChange={setValue}
+                  trackStyle={{ backgroundColor: "#1890ff", height: 6 }}
+                  railStyle={{ backgroundColor: "#ddd", height: 6 }}
+                  handleStyle={{
+                    borderColor: "#1890ff",
+                    height: 18,
+                    width: 18,
+                    marginTop: -6,
+                    backgroundColor: "#fff",
+                  }}
+                />
 
-            {/* Debug */}
-            {/* <div style={{ fontSize: 12 }}>
-              Domain: {JSON.stringify(xDomain)}
-            </div> */}
+                {/* Date Labels */}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    marginTop: 8,
+                    fontSize: 13,
+                    color: "#555",
+                  }}
+                >
+                  <span>{formatDateLabel(date)}</span>
+                  <span>{formatDateLabel(selectedExpiry)}</span>
+                </div>
+
+                {/* Selected Date */}
+                <p style={{ marginTop: 10, textAlign: "center" }}>
+                  Selected Date:&nbsp;
+                  <strong>
+                    {formatDateLabel(dateFromOffset(date, value))}
+                  </strong>
+                </p>
+              </div>
+            )}
           </>
         )}
       </div>
