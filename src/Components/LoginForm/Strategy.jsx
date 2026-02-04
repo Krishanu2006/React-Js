@@ -34,6 +34,9 @@ const Strategy = () => {
   const [refAreaLeft, setRefAreaLeft] = useState(null);
   const [refAreaRight, setRefAreaRight] = useState(null);
   const [value, setValue] = useState(0);
+  const [netPrice, setNetPrice] = useState(0);
+  const [netPremium, setNetPremium] = useState(0);
+
 
   /* -------------------- HELPERS -------------------- */
 
@@ -145,10 +148,17 @@ const Strategy = () => {
         pnl: res.data.payoff[i]
       }))
     );
-
-    setTotalPremium(
-      trades.reduce((sum, t) => sum + t.price * t.lot * LOT_SIZE, 0)
-    );
+    let price = 0;
+    let premium = 0;
+    trades.forEach(
+      t=>{
+        const direction = t.side==="Buy"? 1 : -1;
+        price+=direction*t.price;
+        premium+=direction*t.price*LOT_SIZE*t.lot;
+      }
+    )
+    setNetPrice(price);
+    setNetPremium(premium);
   };
   const updateTrade = (index, changes) => {
     setTrades(prev =>
@@ -409,11 +419,21 @@ const Strategy = () => {
         )}
 
 
-        {totalPremium > 0 && (
+        { trades.length > 0 && (
           <div className="left-down">
-            <b>Total Premium:</b> Rupees. {totalPremium.toFixed(2)}
+            <div>
+              <b>Price :</b>{" "}
+              {netPrice>=0 ? "Pay":"Receive"}{" "}
+              {Math.abs(netPrice).toFixed(2)}
+            </div>
+            <div>
+              <b>Premium: </b>{" "}
+              {netPremium>=0?"Pay":"Receive"}{" "}
+              {Math.abs(netPremium).toFixed(2)}
+            </div>
           </div>
-        )}
+        )
+        }
       </div>
 
       <div className="strategy-right">
