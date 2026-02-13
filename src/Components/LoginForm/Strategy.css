@@ -1,11 +1,10 @@
 /* ================= Layout ================= */
+
 .strategy-container {
   display: flex;
   height: 100vh;
   background-color: #f5f6fa;
-  padding-top: 3rem;
-  padding-left: 12px;
-  padding-right: 12px;
+  padding: 3rem 12px 0 12px;
   font-family: Arial, sans-serif;
   box-sizing: border-box;
 }
@@ -28,10 +27,10 @@
   padding: 16px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
 }
 
-/* ================= Header & Inputs ================= */
+/* ================= Header ================= */
+
 .left-up {
   display: flex;
   align-items: center;
@@ -45,22 +44,23 @@
   gap: 8px;
 }
 
-.nifty-price {
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.left-up .date-group label {
+.date-group label {
   font-weight: bold;
 }
 
-.left-up .date-group input {
+.date-group input {
   padding: 4px 6px;
   border: 1px solid #ccc;
   border-radius: 4px;
 }
 
+.nifty-price {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 /* ================= Empty State ================= */
+
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -74,57 +74,53 @@
   opacity: 0.85;
 }
 
-/* ================= Buttons ================= */
-button {
-  padding: 6px 12px;
-  border: none;
-  background-color: #1976d2;
-  color: #fff;
-  border-radius: 4px;
+/* ================= GLOBAL STRATEGY BUTTON RESET ================= */
+
+/* This safely overrides ANY external CSS */
+
+.strategy-container button {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #000000 !important;
+  box-shadow: none !important;
+  outline: none !important;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: none !important;
 }
 
-button:hover {
-  background-color: #125ea8;
+/* Remove browser focus ring */
+.strategy-container button:focus,
+.strategy-container button:active,
+.strategy-container button:hover {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+  outline: none !important;
+} 
+
+/* ================= Strike +/- Buttons ================= */
+
+.strike-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
-.delete-btn {
-  background-color: #d32f2f;
+.strike-control button {
+  padding: 2px 6px;
+  font-size: 12px;
 }
 
-.delete-btn:hover {
-  background-color: #b71c1c;
-}
-
-.add-leg-btn {
-  margin-top: 10px;
-  padding: 8px 14px;
-  background: #1976d2;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.add-leg-btn:hover {
-  background: #125aa3;
-}
+/* ================= Zoom Button ================= */
 
 .zoom-reset-btn {
   padding: 4px 8px;
   font-size: 12px;
-  background: #e0e0e0;
-  color: #333;
-  border-radius: 4px;
-}
-
-.zoom-reset-btn:hover {
-  background: #bdbdbd;
 }
 
 /* ================= Tables ================= */
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -156,20 +152,8 @@ tbody tr:hover {
   font-size: 12px;
 }
 
-/* ================= Strike Controls ================= */
-.strike-control {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-.strike-control button {
-  padding: 2px 6px;
-  font-size: 12px;
-}
-
 /* ================= Premium Section ================= */
+
 .left-down {
   margin-top: 16px;
   padding: 12px;
@@ -182,15 +166,9 @@ tbody tr:hover {
   color: #2e7d32;
 }
 
-/* ================= Payoff Info ================= */
-.payoff-info {
-  margin-top: 8px;
-  color: green;
-  font-size: 13px;
-}
-
 /* ================= Dropdowns ================= */
-select {
+
+.strategy-container select {
   padding: 4px;
   font-size: 12px;
   border-radius: 4px;
@@ -198,38 +176,38 @@ select {
 }
 
 /* ================= Scrollbar ================= */
-.strategy-left::-webkit-scrollbar {
-  width: 6px;
-}
 
-.strategy-left::-webkit-scrollbar-thumb {
-  background-color: #ccc;
-  border-radius: 4px;
-}
-
+.strategy-left::-webkit-scrollbar,
 .strategy-right::-webkit-scrollbar {
   width: 6px;
 }
 
+.strategy-left::-webkit-scrollbar-thumb,
 .strategy-right::-webkit-scrollbar-thumb {
   background-color: #ccc;
   border-radius: 4px;
 }
+/* ===== Strategy Buttons (Final Working Version) ===== */
 
-/* ================= Date Slider (optional) ================= */
-.date-slider {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 12px 0;
+.strategy-container .strategy__btn,
+.strategy-container .strategy__delete {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #000000 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  cursor: pointer;
 }
 
-.date-slider input[type="range"] {
-  width: 100%;
+/* Remove hover / active / focus override */
+.strategy-container .strategy__btn:hover,
+.strategy-container .strategy__btn:focus,
+.strategy-container .strategy__btn:active,
+.strategy-container .strategy__delete:hover,
+.strategy-container .strategy__delete:focus,
+.strategy-container .strategy__delete:active {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #000000 !important;
 }
 
-.date-label {
-  text-align: center;
-  font-size: 12px;
-  color: #333;
-}

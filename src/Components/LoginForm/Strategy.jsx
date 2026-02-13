@@ -103,27 +103,33 @@ const Strategy = () => {
     }
   };
 
-  const selectStrike = async (row) => {
+  const selectStrike = async (row, option_type, side) => {
     const expiry = expiryDates[0].toISOString();
-    const chain = await fetchOptionChain(getExpiryDays(expiry));
+    const expiryDays = getExpiryDays(expiry);
+
+    const chain = await fetchOptionChain(expiryDays);
     const fresh = chain.find(r => r.strike === row.strike);
+
+    const price = option_type === "CE" ? fresh.call : fresh.put;
 
     setTrades(prev => [
       ...prev,
       {
         strike: row.strike,
-        option_type: "CE",
-        side: "Buy",
+        option_type,
+        side,
         lot: 1,
         expiry,
         call: fresh.call,
         put: fresh.put,
-        price: fresh.call
+        price
       }
     ]);
 
     setView("STRATEGY");
   };
+
+
 
   /* -------------------- PAYOFF (EXPIRY) -------------------- */
 
@@ -151,10 +157,10 @@ const Strategy = () => {
     let price = 0;
     let premium = 0;
     trades.forEach(
-      t=>{
-        const direction = t.side==="Buy"? 1 : -1;
-        price+=direction*t.price;
-        premium+=direction*t.price*LOT_SIZE*t.lot;
+      t => {
+        const direction = t.side === "Buy" ? 1 : -1;
+        price += direction * t.price;
+        premium += direction * t.price * LOT_SIZE * t.lot;
       }
     )
     setNetPrice(price);
@@ -167,8 +173,41 @@ const Strategy = () => {
   };
 
   const deleteTrade = (index) => {
-    setTrades(prev => prev.filter((_, i) => i !== index));
+    setTrades(prev => {
+      const updated = prev.filter((_, i) => i !== index);
+
+      // if all trades are deleted → full reset
+      if (updated.length === 0) {
+        setOptionChain([]);
+        setPayoffChartData([]);
+        setNetPrice(0);
+        setNetPremium(0);
+        setView("EMPTY");
+      }
+
+      return updated;
+    });
   };
+  const onMouseDown = (e) => {
+    if (e && e.activeLevel !== undefined) {
+      setRefAreaLeft(e.activeLevel);
+    }
+  }
+  const onMouseMove = (e) => {
+    if (refAreaLeft && e && e.activeLevel !== undefined) {
+      setRefAreaRight(e.activeLevel);
+    }
+  }
+  const onMouseUp = () => {
+    if (refAreaLeft && refAreaRight && refAreaLeft !== refAreaRight) {
+      const left = Math.min(refAreaLeft, refAreaRight);
+      const right = Math.max(refAreaLeft, refAreaRight);
+      setXDomain([left, right]);
+    }
+    setRefAreaLeft(null);
+    setRefAreaRight(null);
+  }
+  const resetZoom = () => { setRefAreaLeft(null); setRefAreaRight(null); setXDomain(["dataMin", "dataMax"]); };
   const changeStrike = async (index, diff) => {
     const trade = trades[index];
     const newStrike = trade.strike + diff;
@@ -276,21 +315,60 @@ const Strategy = () => {
 
         {view === "OPTION_CHAIN" && (
           loading ? <p>Loading...</p> :
-            <table>
+            <table className="option-chain-table">
               <thead>
-                <tr><th>Call</th><th>Strike</th><th>Put</th></tr>
+                <tr>
+                  <th>CE Price</th>
+                  <th>Buy</th>
+                  <th>Sell</th>
+                  <th>Strike</th>
+                  <th>Buy</th>
+                  <th>Sell</th>
+                  <th>PE Price</th>
+                </tr>
               </thead>
+
               <tbody>
                 {optionChain.map(row => (
-                  <tr key={row.strike} onClick={() => selectStrike(row)}>
+                  <tr key={row.strike}>
+                    {/* CE */}
                     <td>{row.call.toFixed(2)}</td>
-                    <td>{row.strike}</td>
+
+                    <td>
+                      <button className="strategy__btn" onClick={() => selectStrike(row, "CE", "Buy")}>
+                        Buy
+                      </button>
+                    </td>
+
+                    <td>
+                      <button className="strategy__btn" onClick={() => selectStrike(row, "CE", "Sell")}>
+                        Sell
+                      </button>
+                    </td>
+
+                    {/* Strike */}
+                    <td><b>{row.strike}</b></td>
+
+                    {/* PE */}
+                    <td>
+                      <button className="strategy__btn" onClick={() => selectStrike(row, "PE", "Buy")}>
+                        Buy
+                      </button>
+                    </td>
+
+                    <td>
+                      <button className="strategy__btn" onClick={() => selectStrike(row, "PE", "Sell")}>
+                        Sell
+                      </button>
+                    </td>
+
                     <td>{row.put.toFixed(2)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
         )}
+
 
         {view === "STRATEGY" && trades.length > 0 && (
           <>
@@ -353,9 +431,9 @@ const Strategy = () => {
 
                     <td>
                       <div className="strike-control">
-                        <button onClick={() => changeStrike(i, -50)}>-</button>
+                        <button className="strategy__btn" onClick={() => changeStrike(i, -50)}>-</button>
                         <span>{t.strike}</span>
-                        <button onClick={() => changeStrike(i, 50)}>+</button>
+                        <button className="strategy__btn" onClick={() => changeStrike(i, 50)}>+</button>
                       </div>
                     </td>
 
@@ -394,7 +472,7 @@ const Strategy = () => {
 
                     <td>
                       <button
-                        className="delete-btn"
+                        className="strategy__delete"
                         onClick={() => deleteTrade(i)}
                       >
                         Delete
@@ -419,16 +497,16 @@ const Strategy = () => {
         )}
 
 
-        { trades.length > 0 && (
+        {trades.length > 0 && (
           <div className="left-down">
             <div>
               <b>Price :</b>{" "}
-              {netPrice>=0 ? "Pay":"Receive"}{" "}
+              {netPrice >= 0 ? "Pay" : "Receive"}{" "}
               {Math.abs(netPrice).toFixed(2)}
             </div>
             <div>
               <b>Premium: </b>{" "}
-              {netPremium>=0?"Pay":"Receive"}{" "}
+              {netPremium >= 0 ? "Pay" : "Receive"}{" "}
               {Math.abs(netPremium).toFixed(2)}
             </div>
           </div>
@@ -440,15 +518,31 @@ const Strategy = () => {
         {payoffChartData.length > 0 && (
           <>
             <ResponsiveContainer width="100%" height={380}>
-              <LineChart data={payoffChartData}>
-                <XAxis dataKey="spot" />
+              <LineChart data={payoffChartData}
+                onMouseDown={onMouseDown}
+                onMouseMove={onMouseMove}
+                onMouseUp={onMouseUp}
+              >
+                <XAxis dataKey="spot" domain={xDomain} type="number" />
                 <YAxis />
+                {refAreaLeft && refAreaRight && (
+                  <ReferenceArea
+                    x1={refAreaLeft}
+                    x2={refAreaRight}
+                    strokeOpacity={0.3}
+                  />
+                )}
+
                 <Tooltip />
                 <ReferenceLine y={0} stroke="#999" />
                 <Line dataKey="pnl" dot={false} strokeWidth={2} />
                 <Line dataKey="bs" dot={false} stroke="green" strokeDasharray="5 5" />
               </LineChart>
             </ResponsiveContainer>
+            <button className="zoom-reset-btn" onClick={resetZoom}>
+              Reset Zoom
+            </button>
+
 
             <div style={{ width: 420, margin: "30px auto" }}>
               <Slider min={0} max={maxDays} value={value} onChange={setValue} />
