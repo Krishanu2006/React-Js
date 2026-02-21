@@ -15,6 +15,7 @@ import {
 } from "recharts";
 import Slider from "rc-slider";
 import "rc-slider/assets/index.css";
+import { type } from "@testing-library/user-event/dist/type";
 
 const LOT_SIZE = 65;
 
@@ -189,24 +190,32 @@ const Strategy = () => {
     });
   };
   const onMouseDown = (e) => {
-    if (e && e.activeLevel !== undefined) {
-      setRefAreaLeft(e.activeLevel);
+    if (e && e.activeLabel !== undefined) {
+      setRefAreaLeft(e.activeLabel);
     }
-  }
+  };
+
   const onMouseMove = (e) => {
-    if (refAreaLeft && e && e.activeLevel !== undefined) {
-      setRefAreaRight(e.activeLevel);
+    if (refAreaLeft !== null && e && e.activeLabel !== undefined) {
+      setRefAreaRight(e.activeLabel);
     }
-  }
+  };
+
   const onMouseUp = () => {
-    if (refAreaLeft && refAreaRight && refAreaLeft !== refAreaRight) {
+    if (
+      refAreaLeft !== null &&
+      refAreaRight !== null &&
+      refAreaLeft !== refAreaRight
+    ) {
       const left = Math.min(refAreaLeft, refAreaRight);
       const right = Math.max(refAreaLeft, refAreaRight);
+
       setXDomain([left, right]);
     }
+
     setRefAreaLeft(null);
     setRefAreaRight(null);
-  }
+  };
   const resetZoom = () => { setRefAreaLeft(null); setRefAreaRight(null); setXDomain(["dataMin", "dataMax"]); };
   const changeStrike = async (index, diff) => {
     const trade = trades[index];
@@ -284,6 +293,10 @@ const Strategy = () => {
     setValue(v => Math.min(v, maxDays));
   }, [maxDays]);
 
+  const earlierExpiry =
+    trades.length > 0 ?
+      new Date(new Date(date).getTime() + maxDays * MS_PER_DAY) :
+      null;
   /* -------------------- UI -------------------- */
 
   return (
@@ -518,12 +531,19 @@ const Strategy = () => {
         {payoffChartData.length > 0 && (
           <>
             <ResponsiveContainer width="100%" height={380}>
-              <LineChart data={payoffChartData}
+              <LineChart
+                key={xDomain.join("-")}
+                data={payoffChartData}
                 onMouseDown={onMouseDown}
                 onMouseMove={onMouseMove}
                 onMouseUp={onMouseUp}
               >
-                <XAxis dataKey="spot" domain={xDomain} type="number" />
+                <XAxis
+                  dataKey="spot"
+                  type="number"
+                  domain={xDomain}
+                  allowDataOverflow={true}
+                />
                 <YAxis />
                 {refAreaLeft && refAreaRight && (
                   <ReferenceArea
@@ -533,7 +553,11 @@ const Strategy = () => {
                   />
                 )}
 
-                <Tooltip />
+                <Tooltip 
+                  formatter={(value)=>
+                    typeof value === "number" ? value.toFixed(2):value
+                  }
+                />
                 <ReferenceLine y={0} stroke="#999" />
                 <Line dataKey="pnl" dot={false} strokeWidth={2} />
                 <Line dataKey="bs" dot={false} stroke="green" strokeDasharray="5 5" />
@@ -548,7 +572,7 @@ const Strategy = () => {
               <Slider min={0} max={maxDays} value={value} onChange={setValue} />
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span>{formatDate(date)}</span>
-                <span>{formatDate(trades[0].expiry)}</span>
+                <span>{earlierExpiry && formatDate(earlierExpiry)}</span>
               </div>
               <p style={{ textAlign: "center", marginTop: 6 }}>
                 Selected Date:&nbsp;
